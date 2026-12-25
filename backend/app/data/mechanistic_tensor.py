@@ -60,7 +60,7 @@ from app.data.hospital_safety_catalog import (
 from app.data.hospital_stratum_adjustments import STRATUM_RULES_BY_INN
 from app.data.mechanistic_curated_tier1 import CURATED_MECHANISTIC_TIER1
 from app.data.pack_v280_posology_reference import POSOLOGY_CURATED_TIER1
-from app.data.transversal_meta import TRANSVERSAL_META_BY_INN
+from app.data.transversal_meta import NARROW_THERAPEUTIC_INDEX_NOTES_ES, TRANSVERSAL_META_BY_INN
 from app.engine.burden_and_allergies import ACB_SCORE_BY_INN, SEDATIVE_BURDEN_INNS
 
 EpistemicLayer = Literal["E1_DIRECT", "E2_MECHANISTIC", "E3_EXPLORATORY"]
@@ -409,9 +409,8 @@ _LINE_SCORE_MAP: dict[str, float] = {
 
 _ORAL_CATION_DONORS: frozenset[str] = frozenset(
     {
-        "almagate", "sucralfate", "calcium carbonate", "calcium acetate", "calcium citrate",
-        "ferrous sulfate", "ferrous fumarate", "ferrous gluconate", "iron",
-        "magnesium oxide", "magnesium hydroxide", "magnesium citrate", "zinc", "zinc acetate",
+        "almagate", "sucralfate", "calcium carbonate", "calcium acetate",
+        "ferrous sulfate", "magnesium", "zinc", "zinc acetate",
         "sevelamer", "lanthanum carbonate", "sucroferric oxyhydroxide",
         "bismuth subsalicylate", "bismuth subcitrate", "patiromer",
     }
@@ -421,7 +420,23 @@ _ACID_DEPENDENT_HIGH_DPH: frozenset[str] = frozenset(
     {
         "mycophenolate", "dasatinib", "erlotinib", "gefitinib", "pazopanib",
         "ketoconazole", "itraconazole", "posaconazole", "atazanavir", "rilpivirine",
+        "bosutinib", "neratinib", "nilotinib", "acalabrutinib", "ledipasvir",
+        "velpatasvir", "sotorasib",
     }
+)
+
+# Curated FDA/EMA NTI drugs not already in CuratedMechanisticTier1 or NARROW_THERAPEUTIC_INDEX_NOTES_ES
+_EXTRA_NTI_INNS: frozenset[str] = frozenset(
+    {
+        "theophylline", "aminophylline", "vancomycin", "methotrexate", "sirolimus", "everolimus",
+        "phenobarbital", "quinidine", "methadone", "gentamicin", "amikacin", "tobramycin",
+        "procainamide", "disopyramide", "dofetilide", "sotalol", "busulfan", "mercaptopurine", "azathioprine",
+    }
+)
+
+# Hepatically/biliary-cleared nephrotoxins (must NOT be assigned high renal excretion f_e_act!)
+_HEPATIC_NEPHROTOXINS_LOW_FE: frozenset[str] = frozenset(
+    {"tacrolimus", "cyclosporine", "sirolimus", "everolimus", "amphotericin b", "deferasirox"}
 )
 
 
@@ -568,9 +583,11 @@ def get_mechanistic_tensor_index() -> dict[str, DrugMechanisticTensor]:
         has_hep_poso = bool(poso and (poso.hepatic_max_daily_dose or poso.hepatic_contra_impaired))
         has_hep_stratum = any(sr.source_kind == "hepatic" for sr in srules)
 
-        # Renal excretion fraction f_e_act
+        # Renal excretion fraction f_e_act (separate true renal clearance from hepatic nephrotoxins!)
         if cur and cur.f_e_act is not None:
             f_e_act = cur.f_e_act
+        elif inn in _HEPATIC_NEPHROTOXINS_LOW_FE:
+            f_e_act = 0.03
         elif inn in (AKI_RAPID_ACCUMULATORS | HD_AVOID_OR_CONTRA_INNS):
             f_e_act = 0.80
         elif inn in HD_DIALYZABLE_POST_DOSE_INNS or has_renal_stratum:
@@ -582,30 +599,58 @@ def get_mechanistic_tensor_index() -> dict[str, DrugMechanisticTensor]:
         else:
             f_e_act = 0.15 if not is_local else 0.02
 
-        # Hepatic fraction f_h & extraction E_H
+        # Hepatic fraction f_h & extraction E_H (enforce physiological mass balance f_e_act + f_h <= 1.0!)
         if cur and cur.f_h is not None:
             f_h = cur.f_h
         elif inn in (CHILD_PUGH_BC_CONTRA_INNS | CHILD_PUGH_C_CONTRA_B_REDUCE_INNS) or inn in HEPATIC_ALERTS_ES or has_hep_poso or has_hep_stratum or bool(enz_specs):
-            f_h = max(0.65, round(1.0 - f_e_act, 2))
+            f_h = round(max(0.10, min(0.95, 1.0 - f_e_act)), 2) if f_e_act >= 0.40 else max(0.65, round(1.0 - f_e_act, 2))
         elif prior and prior.f_h is not None:
             f_h = prior.f_h
         else:
             f_h = round(max(0.05, 1.0 - f_e_act), 2) if not is_local else 0.05
 
+        if f_e_act + f_h > 1.0:
+            if cur and cur.f_e_act is not None:
+                f_h = round(max(0.0, 1.0 - f_e_act), 2)
+            elif cur and cur.f_h is not None:
+                f_e_act = round(max(0.0, 1.0 - f_h), 2)
+            else:
+                scale_cl = 1.0 / (f_e_act + f_h)
+                f_e_act = round(f_e_act * scale_cl, 2)
+                f_h = round(1.0 - f_e_act, 2)
+
         e_h = cur.e_h if (cur and cur.e_h is not None) else (prior.e_h if (prior and prior.e_h is not None) else (0.50 if inn in CHILD_PUGH_BC_CONTRA_INNS else 0.25))
         f_bil = cur.f_bil if cur else (0.60 if inn in CHOLESTASIS_BILIARY_INNS else 0.05)
-        f_b = cur.f_b if (cur and cur.f_b is not None) else (0.95 if inn in HYPOALBUMINEMIA_FREE_FRACTION_INNS else (prior.f_b if (prior and prior.f_b is not None) else 0.50))
+        f_b = (
+            0.0
+            if inn == "lithium"
+            else (
+                cur.f_b
+                if (cur and cur.f_b is not None)
+                else (
+                    0.95
+                    if inn in HYPOALBUMINEMIA_FREE_FRACTION_INNS
+                    else (prior.f_b if (prior and prior.f_b is not None) else 0.50)
+                )
+            )
+        )
         f_sec = cur.f_sec_tubular if cur else 0.0
         tub_inh = cur.tubular_inhibitor_i if cur else 0.0
 
-        nti_score = cur.nti_score if (cur and cur.nti_score is not None) else (
-            0.85 if (tm and getattr(tm, "nti_note_es", None)) else (prior.nti_score if prior else 0.0)
+        nti_score = (
+            cur.nti_score
+            if (cur and cur.nti_score is not None and cur.nti_score > 0)
+            else (
+                0.85
+                if (inn in NARROW_THERAPEUTIC_INDEX_NOTES_ES or inn in _EXTRA_NTI_INNS)
+                else (prior.nti_score if prior else 0.0)
+            )
         )
         d_ph = cur.d_ph if (cur and cur.d_ph is not None) else (
             0.75 if inn in _ACID_DEPENDENT_HIGH_DPH else (prior.d_ph if prior else 0.0)
         )
-        sep_cat_h = getattr(tm, "separate_cations_h", None) if tm else None
-        q_cat = cur.q_cat if (cur and cur.q_cat is not None) else (
+        sep_cat_h = getattr(tm.schedule, "separate_cations_h", None) if (tm and getattr(tm, "schedule", None)) else None
+        q_cat = cur.q_cat if (cur and cur.q_cat is not None and cur.q_cat > 0) else (
             0.85 if (sep_cat_h and sep_cat_h > 0) else (prior.q_cat if prior else 0.0)
         )
         c_donor = cur.c_donor if (cur and cur.c_donor is not None) else (

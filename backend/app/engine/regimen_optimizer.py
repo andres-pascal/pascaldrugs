@@ -70,6 +70,7 @@ from app.engine.admissibility_gate import (
 from app.engine.bap_evidence_pyramid import (
     annotate_and_crown_problem_options_bap,
     annotate_and_crown_sim_options_bap,
+    build_clinical_risk_profile_delta,
     summarize_bundle_bap_pyramid,
 )
 from app.engine.burden_and_allergies import (
@@ -2345,6 +2346,8 @@ def _gather_candidate_substitutes(
     excluded_inns: set[str] | None = None,
     active_condition_ids: list[ClinicalConditionCode] | None = None,
     trace_ledger: SuppressedCandidateLedger | None = None,
+    preferred_local_inns: set[str] | None = None,
+    stocked_local_inns: set[str] | None = None,
 ) -> list[str]:
     """Gather clean candidate INNs through the Single Admissibility Gate (G1–G4)."""
     src_inn = source_drug.inn_en
@@ -2476,16 +2479,19 @@ def _gather_candidate_substitutes(
                 continue
             _add(peer)
 
-    # Prioritize real 34-country availability (`country_health_systems.py`) + clean-PK candidates (Ola 2!) & cap at 12 per drug
+    # Prioritize local stocked/preferred arsenal + 34-country availability + clean-PK candidates (v2.49.0: cap 24 for viable universe!)
+    pref_set = preferred_local_inns or set()
+    stock_set = stocked_local_inns or set()
     candidates.sort(
         key=lambda c: (
+            0 if c in pref_set else (1 if c in stock_set else 2),
             -round(resolve_country_drug_availability(c, profile.country_iso2, profile.care_setting, excluded_inns)[0], 2),
             _formulary_maturity_rank(c),
             0 if c in _CLEAN_PK_PREFERENCE_INNS else 1,
             c,
         )
     )
-    return candidates[:12]
+    return candidates[:24]
 
 
 def _build_non_swap_options(
@@ -3312,6 +3318,8 @@ def _simulate_drug_options(
     sim_cache: dict[_SimCacheKey, _RegimenSimResult] | None = None,
     active_condition_ids: list[ClinicalConditionCode] | None = None,
     trace_ledger: SuppressedCandidateLedger | None = None,
+    preferred_local_inns: set[str] | None = None,
+    stocked_local_inns: set[str] | None = None,
 ) -> list[SimulatedReplacementOption]:
     """Simulate all candidate replacements + non-swap adjustments for a single alert-generating drug."""
     src_inn = source_drug.inn_en
@@ -3342,6 +3350,8 @@ def _simulate_drug_options(
         excluded_inns=excl_set,
         active_condition_ids=active_condition_ids,
         trace_ledger=trace_ledger,
+        preferred_local_inns=preferred_local_inns,
+        stocked_local_inns=stocked_local_inns,
     )
     scored_swaps: list[tuple[int, int, SimulatedReplacementOption]] = []
     country = COUNTRIES.get(profile.country_iso2.upper())
@@ -3570,7 +3580,8 @@ def _simulate_drug_options(
     good_swaps = [o for _r, _p, o in scored_swaps if o.suitability_tier != "not_recommended"]
     bad_swaps = [o for _r, _p, o in scored_swaps if o.suitability_tier == "not_recommended"]
 
-    combined = [*options, *good_swaps[:5]]
+    # Keep ALL simulated viable swaps (v2.49.0: caller splits top 7 into primary `options` and remainder into `extended_viable_options`)
+    combined = [*options, *good_swaps[:18]]
     strong_count = sum(1 for o in combined if o.suitability_tier in ("optimal", "good_with_monitoring"))
     tier_anchor, _ = _classify_anchor_tier(source_drug, profile, active_condition_ids)
     _OTC_DEPRESCRIBABLE_TRIGGER_INNS = frozenset(
@@ -3641,7 +3652,19 @@ def _simulate_drug_options(
         formulary_maturity_fn=_formulary_maturity_rank,
         first_line_clean_inns=_FIRST_LINE_CLEAN_SWAPS,
     )
-    return combined[:7]
+    for o in combined:
+        o.risk_profile_delta = build_clinical_risk_profile_delta(
+            alerts_before=o.alerts_before,
+            alerts_after=o.alerts_after,
+            organ_shift_status=o.organ_shift_status,
+            organ_shifts=o.organ_shifts,
+            preserves_pathology_coverage=True,
+            preserves_protected_anchors=True,
+            action_type=o.action_type,
+            resolution_status=o.resolution_status,
+            resolves_target=o.risk_reduction_pct > 0,
+        )
+    return combined[:22]
 
 
 def _apply_step_to_regimen(
@@ -4578,10 +4601,10 @@ def _build_conflict_problems(
         grouped_edges[pid].append(e)
         edge_to_problem_id[e.edge_id] = pid
 
-    # Pre-collect all available options by option_id (and synthesize prophylaxis/state-pause options if needed)
+    # Pre-collect all available options by option_id (incl. extended viable universe for 0ms promotion & live verify!)
     option_by_id: dict[str, SimulatedReplacementOption] = {}
     for g in drug_groups:
-        for opt in g.options:
+        for opt in (*g.options, *g.extended_viable_options):
             option_by_id[opt.option_id] = opt
 
     # Order problem groups deterministically
@@ -4711,14 +4734,14 @@ def _build_conflict_problems(
             if other_pid != pid and set(inns).intersection(other_inns)
         ]
 
-        # Collect candidate SimulatedReplacementOptions relevant to this problem
+        # Collect candidate SimulatedReplacementOptions relevant to this problem (incl. full viable universe!)
         raw_cands: list[SimulatedReplacementOption] = []
         seen_oids: set[str] = set()
         for inn in inns:
             grp = group_by_inn.get(inn)
             if not grp:
                 continue
-            for opt in grp.options:
+            for opt in (*grp.options, *grp.extended_viable_options):
                 if opt.option_id not in seen_oids:
                     seen_oids.add(opt.option_id)
                     raw_cands.append(opt)
@@ -4905,8 +4928,10 @@ def _build_conflict_problems(
         else:
             scored_prob_opts.sort(key=lambda pair: pair[0])
 
-        # Keep top 5 diverse options + always retain at least 1 Peldaño 5 monitor_keep fallback
+        # Keep top 5 diverse options in primary `final_opts`, retain overflow viable options for `extended_viable_options`,
+        # and always keep at least 1 Peldaño 5 monitor_keep fallback!
         final_opts: list[ProblemResolutionOption] = []
+        extended_prob_opts: list[ProblemResolutionOption] = []
         monitor_fallback: ProblemResolutionOption | None = None
         for _sk, po in scored_prob_opts:
             if po.action_type == "monitor_keep":
@@ -4915,6 +4940,8 @@ def _build_conflict_problems(
                 continue
             if len(final_opts) < 5:
                 final_opts.append(po)
+            elif po.suitability_tier != "not_recommended" and len(extended_prob_opts) < 18:
+                extended_prob_opts.append(po)
         if monitor_fallback is not None:
             final_opts.append(monitor_fallback)
         elif inns:
@@ -5288,13 +5315,40 @@ def _build_conflict_problems(
                 # Keep rescued options ahead of plain pause_temporary on RAAS/anchor conflicts while always retaining monitor/syndrome fallbacks
                 final_opts = [*rescue_out.rescued_options, *non_mon_existing, *mon_existing][:7]
 
-        # BAP-Rx Evidence Pyramid ranking & crowning (v2.48.0: Bellman–Aubin–Pascal epistemic weight + Aubin viability)
+        # BAP-Rx Evidence Pyramid ranking & crowning across primary + extended viable universe (v2.49.0)
         final_opts = annotate_and_crown_problem_options_bap(
             final_opts,
             target_problem_id=pid,
             problem_severity=rep_edge.severity,
             preserve_top_rescued=is_dead_end_rescued,
         )
+        primary_oids = {o.option_id for o in final_opts}
+        extended_prob_opts = [o for o in extended_prob_opts if o.option_id not in primary_oids]
+        if extended_prob_opts:
+            extended_prob_opts = annotate_and_crown_problem_options_bap(
+                extended_prob_opts,
+                target_problem_id=pid,
+                problem_severity=rep_edge.severity,
+                preserve_top_rescued=False,
+            )
+            for ext_o in extended_prob_opts:
+                ext_o.is_bap_recommended = False
+
+        # Attach explicit 4-dimension clinical risk breakdown (D1-D4) onto every option (primary + extended)
+        for po in (*final_opts, *extended_prob_opts):
+            sim_ref = option_by_id.get(po.option_id)
+            po.risk_profile_delta = build_clinical_risk_profile_delta(
+                alerts_before=sim_ref.alerts_before if sim_ref else baseline_sim.counts,
+                alerts_after=sim_ref.alerts_after if sim_ref else baseline_sim.counts,
+                organ_shift_status=po.organ_shift_status,
+                organ_shifts=po.organ_shifts,
+                preserves_pathology_coverage=po.preserves_pathology_coverage,
+                preserves_protected_anchors=po.preserves_protected_anchors,
+                action_type=po.action_type,
+                resolution_status=po.resolution_status,
+                resolves_target=pid in (po.resolves_problem_ids or []),
+                cascade_count=len(po.auto_resolves_sibling_problem_ids or []),
+            )
 
         # Honest 6-State Resolvability Classification (v2.32.0: NEVER calls non-anchor dead-ends "fármaco ancla"!)
         top_opt = final_opts[0] if final_opts else None
@@ -5383,6 +5437,8 @@ def _build_conflict_problems(
                 sibling_problem_ids=siblings,
                 recommended_option_id=top_opt.option_id if top_opt else None,
                 options=final_opts,
+                extended_viable_options=extended_prob_opts,
+                total_viable_count=len(final_opts) + len(extended_prob_opts),
             )
         )
 
@@ -5610,7 +5666,7 @@ def _verify_selection_bundle(
     prob_opt_by_id: dict[str, ProblemResolutionOption] = {}
     merged_thresholds_by_oid: dict[str, list[str]] = collections.defaultdict(list)
     for p in problems:
-        for o in p.options:
+        for o in (*p.options, *p.extended_viable_options):
             for th in (o.monitoring_thresholds_es or []):
                 if th not in merged_thresholds_by_oid[o.option_id]:
                     merged_thresholds_by_oid[o.option_id].append(th)
@@ -6132,6 +6188,18 @@ def _verify_selection_bundle(
         built_steps.append(st)
 
     pyr_counts, pyr_summary = summarize_bundle_bap_pyramid(built_steps)
+    bundle_risk_delta = build_clinical_risk_profile_delta(
+        alerts_before=baseline_sim.counts,
+        alerts_after=after_sim.counts,
+        organ_shift_status=shift_status,
+        organ_shifts=organ_shifts,
+        preserves_pathology_coverage=effective_cov_ok,
+        preserves_protected_anchors=anchors_ok,
+        action_type="switch_drug" if n_direct > 0 else ("monitor_keep" if n_monitored > 0 else "dose_adjust"),
+        resolution_status="eliminated" if n_unresolved == 0 and n_monitored == 0 else ("monitored_anchor" if n_direct == 0 and n_mitigated == 0 else "mitigated_by_protocol"),
+        resolves_target=n_unresolved == 0,
+        cascade_count=n_cascade,
+    )
 
     return FullResolutionBundle(
         bundle_id=bundle_id,
@@ -6169,6 +6237,7 @@ def _verify_selection_bundle(
         abandoned_pathology_warnings_es=[] if effective_cov_ok else list(cov_report.abandoned_warnings_es),
         evidence_pyramid_counts=pyr_counts,
         bap_pyramid_summary_es=pyr_summary,
+        risk_profile_delta=bundle_risk_delta,
     )
 
 
@@ -6653,7 +6722,7 @@ def _run_optimization_core(
         effective_conds.append("mechanical_heart_valve")
     if "voi:hiv_hbv_status" in unresolved_prompt_ids and "hbv_chronic_coinfection" not in effective_conds:
         effective_conds.append("hbv_chronic_coinfection")
-    trace_ledger = SuppressedCandidateLedger(max_entries=45)
+    trace_ledger = SuppressedCandidateLedger(max_entries=120)
 
     strictly_modifiable_scores = [
         score_by_inn[d.inn_en]
@@ -6696,7 +6765,7 @@ def _run_optimization_core(
             )
         )
         decl_ind = INDICATION_CATALOG[d.purpose_code].clinical_es if (d.purpose_code and d.purpose_code in INDICATION_CATALOG) else None
-        options = _simulate_drug_options(
+        all_drug_options = _simulate_drug_options(
             source_drug=d,
             baseline_drugs=drugs,
             baseline_sim=baseline_sim,
@@ -6708,6 +6777,8 @@ def _run_optimization_core(
             sim_cache=sim_cache,
             active_condition_ids=effective_conds,
             trace_ledger=trace_ledger,
+            preferred_local_inns=preferred_local_inns,
+            stocked_local_inns=stocked_local_inns,
         )
         drug_groups.append(
             AlertDrugOptimizationGroup(
@@ -6722,7 +6793,9 @@ def _run_optimization_core(
                 conflict_degree=deg_by_inn[d.inn_en],
                 is_conflict_hub=is_hub,
                 active_alert_summaries_es=baseline_sim.alert_labels_by_drug.get(d.inn_en, [])[:5],
-                options=options,
+                options=all_drug_options[:7],
+                extended_viable_options=all_drug_options[7:],
+                total_viable_count=len(all_drug_options),
             )
         )
 

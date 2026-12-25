@@ -235,14 +235,22 @@ def compute_coupled_exposures(
         exposure_ratio = round((rho_abs * prodrug_scale * free_frac_boost) / cl_tot, 2)
         exposure_ratio = max(0.20, min(5.0, exposure_ratio))
 
-        if exposure_ratio <= 0.72:
+        is_nti = t.nti_score >= 0.70
+        sub_cut = 0.78 if is_nti else 0.72
+        elev_cut = 1.25 if is_nti else 1.38
+        high_cut = 1.65 if is_nti else 2.00
+
+        if exposure_ratio <= sub_cut:
             band: Literal["subtherapeutic", "reference", "elevated", "high_accumulation"] = "subtherapeutic"
-        elif exposure_ratio >= 2.00:
+        elif exposure_ratio >= high_cut:
             band = "high_accumulation"
-        elif exposure_ratio >= 1.38:
+        elif exposure_ratio >= elev_cut:
             band = "elevated"
         else:
             band = "reference"
+
+        if is_nti and band != "reference":
+            drivers.append("margen terapéutico estrecho (NTI)")
 
         results[d.inn_en] = DrugExposureResult(
             inn_en=d.inn_en,

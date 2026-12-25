@@ -29,11 +29,19 @@ import {
   BapEvidencePyramidCard,
   BapOptionBadges,
   GraphOptimizerTutorialModal,
+  RiskProfileDeltaStrip,
+  ViableUniverseDrawer,
 } from "@/components/GraphEvidencePyramidGuide";
 import {
   hasSeenGraphTutorial,
   markGraphTutorialSeen,
 } from "@/lib/graphTutorial";
+import {
+  buildRecrownedDraftSelections,
+  filterAndRecrownProblemOptions,
+  getDrugGroupFullUniverse,
+  isOptionCrossedOutByStock,
+} from "@/lib/viableUniverse";
 import {
   clearLocalFormularyOverlay,
   exportLocalFormularyJson,
@@ -1396,6 +1404,10 @@ export function RegimenOptimizerModal({
   const [step3PassiveExpanded, setStep3PassiveExpanded] = useState(false);
   const [bapPyramidDrawerOpen, setBapPyramidDrawerOpen] = useState(false);
   const [graphTutorialOpen, setGraphTutorialOpen] = useState(false);
+  const [crossedOutInns, setCrossedOutInns] = useState<string[]>([]);
+  const [crossedOutDisplayMap, setCrossedOutDisplayMap] = useState<Record<string, string>>({});
+  const [universeExpandedByPid, setUniverseExpandedByPid] = useState<Record<string, boolean>>({});
+  const [perDrugUniverseExpanded, setPerDrugUniverseExpanded] = useState(false);
   const [voiDismissed, setVoiDismissed] = useState(false);
   const [portfolioOpen, setPortfolioOpen] = useState(true);
 
@@ -1437,6 +1449,10 @@ export function RegimenOptimizerModal({
     }
     setExcludedCandidateInns([]);
     setExcludedDisplayMap({});
+    setCrossedOutInns([]);
+    setCrossedOutDisplayMap({});
+    setUniverseExpandedByPid({});
+    setPerDrugUniverseExpanded(false);
     setSelectedConditionCodes((data.declared_conditions_echo || []).map((c) => c.condition_id));
     setVoiDismissed(false);
     setDraftSelections({});
@@ -1627,6 +1643,55 @@ export function RegimenOptimizerModal({
   const restoreCandidate = (innEn: string) => {
     const clean = innEn.trim().toLowerCase();
     setExcludedCandidateInns((prev) => prev.filter((c) => c !== clean));
+    setCrossedOutInns((prev) => prev.filter((c) => c !== clean));
+  };
+
+  const crossedOutSet = useMemo(() => new Set(crossedOutInns), [crossedOutInns]);
+
+  /** 0 ms instant client-side stock deselection + BAP re-crowning (escalates to server ONLY if a problem exhausts viable options). */
+  const crossOutUnavailableDrug = (innEn: string, displayEs: string) => {
+    const clean = innEn.trim().toLowerCase();
+    if (!clean) return;
+    const nextList = crossedOutInns.includes(clean) ? crossedOutInns : [...crossedOutInns, clean].slice(0, 25);
+    const nextSet = new Set(nextList);
+    setCrossedOutDisplayMap((prev) => ({ ...prev, [clean]: displayEs || clean }));
+    setCrossedOutInns(nextList);
+
+    if (result?.conflict_problems?.length) {
+      const { nextDraft, exhaustedProblemIds } = buildRecrownedDraftSelections(
+        result.conflict_problems,
+        draftSelections,
+        nextSet,
+      );
+      isCustomDraftRef.current = true;
+      setDraftSelections(nextDraft);
+      // Only trigger server dead-end rescue / Level-2 / MUS when a problem has ZERO non-monitor options left!
+      if (exhaustedProblemIds.length > 0) {
+        excludeCandidate(clean, displayEs);
+      }
+    }
+  };
+
+  const restoreCrossedOutDrug = (innEn: string) => {
+    const clean = innEn.trim().toLowerCase();
+    setCrossedOutInns((prev) => prev.filter((c) => c !== clean));
+  };
+
+  const saveCrossedOutToCenterFormulary = () => {
+    if (crossedOutInns.length === 0) return;
+    setLocalFormulary((prev) => {
+      let next = prev;
+      for (const inn of crossedOutInns) {
+        next = markDrugUnavailableLocally(next, inn);
+      }
+      return next;
+    });
+  };
+
+  const syncCrossedOutWithServerRescue = () => {
+    if (crossedOutInns.length === 0) return;
+    setExcludedDisplayMap((prev) => ({ ...prev, ...crossedOutDisplayMap }));
+    setExcludedCandidateInns((prev) => Array.from(new Set([...prev, ...crossedOutInns])).slice(0, 25));
   };
 
   const effectiveDiseaseCodes = useMemo(
@@ -1862,6 +1927,50 @@ export function RegimenOptimizerModal({
             </button>
           </div>
         </div>
+
+        {/* Non-blocking 0 ms Stock Cross-Out Strip (v2.49.0: instant BAP re-crowning without screen freeze!) */}
+        {!loading && result && crossedOutInns.length > 0 && (
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-amber-200 bg-amber-50/90 px-4 py-2 text-[11px] text-amber-950">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="font-extrabold">🚫 Tachados sin stock ({crossedOutInns.length}) · re-coronado al instante:</span>
+              {crossedOutInns.map((inn) => (
+                <button
+                  key={`xo:${inn}`}
+                  type="button"
+                  onClick={() => restoreCrossedOutDrug(inn)}
+                  title="Clic para restaurar este medicamento"
+                  className="inline-flex items-center gap-1 rounded-full bg-white px-2 py-0.5 text-[10px] font-extrabold text-amber-950 ring-1 ring-amber-300 hover:bg-amber-100"
+                >
+                  <span className="line-through">{crossedOutDisplayMap[inn] || inn}</span>
+                  <RotateCcw className="h-2.5 w-2.5" aria-hidden="true" />
+                </button>
+              ))}
+            </div>
+            <div className="flex flex-wrap items-center gap-1.5">
+              <button
+                type="button"
+                onClick={saveCrossedOutToCenterFormulary}
+                className="rounded-lg bg-indigo-900 px-2.5 py-1 text-[10px] font-extrabold text-white hover:bg-indigo-950"
+              >
+                Recordar en mi centro (0 % PHI)
+              </button>
+              <button
+                type="button"
+                onClick={syncCrossedOutWithServerRescue}
+                className="rounded-lg bg-white px-2.5 py-1 text-[10px] font-extrabold text-amber-950 ring-1 ring-amber-300 hover:bg-amber-100"
+              >
+                Recalcular rescates en servidor
+              </button>
+              <button
+                type="button"
+                onClick={() => setCrossedOutInns([])}
+                className="rounded-lg px-2 py-1 text-[10px] font-bold text-slate-600 hover:bg-amber-100"
+              >
+                Restaurar todos
+              </button>
+            </div>
+          </div>
+        )}
 
         {/* Sticky Progress Header (Anti-automation-bias explicit breakdown + Guardia/UCI 90s triage lens) */}
         {!loading && result && problems.length > 0 && (
@@ -3205,10 +3314,16 @@ export function RegimenOptimizerModal({
                             Ver o cambiar opciones ({prob.options.length})
                           </button>
                         </div>
-                      ) : (
+                      ) : (() => {
+                        const probUniverse = filterAndRecrownProblemOptions(prob, crossedOutSet);
+                        return (
                         <div className="mt-3 space-y-2">
-                          {prob.options.map((opt) => {
+                          {probUniverse.primaryVisible.map((opt) => {
                             const isPicked = selectedOid === opt.option_id;
+                            const isEffectiveBap =
+                              crossedOutSet.size > 0
+                                ? probUniverse.effectiveBapWinnerId === opt.option_id
+                                : Boolean(opt.is_bap_recommended);
                             const sty = TIER_STYLES[opt.suitability_tier] || TIER_STYLES.good_with_monitoring;
                             const curResume =
                               resumeDaysByOption[opt.option_id] !== undefined
@@ -3247,7 +3362,7 @@ export function RegimenOptimizerModal({
                                     <div className="min-w-0 flex-1 space-y-1">
                                       <div className="flex flex-wrap items-center gap-1.5">
                                         <BapOptionBadges
-                                          isBapRecommended={opt.is_bap_recommended}
+                                          isBapRecommended={isEffectiveBap}
                                           evidencePyramidLevel={opt.evidence_pyramid_level}
                                           bapEvidenceWeightLabelEs={opt.bap_evidence_weight_label_es}
                                           bapViabilityBandEs={opt.bap_viability_band_es}
@@ -3322,6 +3437,8 @@ export function RegimenOptimizerModal({
                                           <strong>Criterio BAP:</strong> {opt.bap_rationale_es}
                                         </div>
                                       )}
+
+                                      <RiskProfileDeltaStrip delta={opt.risk_profile_delta} compact />
 
                                       <div className="flex flex-wrap items-center gap-1.5 text-[10.5px] text-slate-700">
                                         <span>
@@ -3448,7 +3565,7 @@ export function RegimenOptimizerModal({
                                     </div>
                                   </div>
 
-                                  {/* Right-side Pillar tags & 1-click Exclude Candidate (supports both switch_drug AND add_enabler!) */}
+                                  {/* Right-side Pillar tags & 1-click Stock Deselection (0 ms client re-crowning!) */}
                                   <div className="flex flex-col items-end gap-1.5 shrink-0">
                                     {(opt.action_type === "switch_drug" || opt.action_type === "add_enabler") &&
                                       opt.replacement_drug_inn_en && (
@@ -3456,15 +3573,16 @@ export function RegimenOptimizerModal({
                                           type="button"
                                           onClick={(e) => {
                                             e.stopPropagation();
-                                            excludeCandidate(
+                                            crossOutUnavailableDrug(
                                               opt.replacement_drug_inn_en!,
                                               opt.replacement_drug_es || opt.replacement_drug_inn_en!,
                                             );
                                           }}
+                                          title="Tachar al instante si este medicamento no está disponible en tu centro (promueve la siguiente opción viable sin recargar)"
                                           className="inline-flex items-center gap-1 rounded-md bg-white px-2 py-0.5 text-[10.5px] font-extrabold text-amber-900 ring-1 ring-amber-300 transition hover:bg-amber-100"
                                         >
                                           <Ban className="h-3 w-3" />
-                                          Excluir {opt.replacement_drug_es?.split(" (")[0]}
+                                          Excluir {opt.replacement_drug_es?.split(" (")[0]} (no hay)
                                         </button>
                                       )}
                                     <div className="flex flex-wrap justify-end gap-1">
@@ -3482,6 +3600,23 @@ export function RegimenOptimizerModal({
                               </div>
                             );
                           })}
+
+                          {/* Full Viable Candidate Universe + 1-Click Stock Deselection Drawer (v2.49.0) */}
+                          <ViableUniverseDrawer
+                            problemId={prob.problem_id}
+                            universe={probUniverse}
+                            selectedOptionId={selectedOid}
+                            expanded={Boolean(universeExpandedByPid[prob.problem_id])}
+                            onToggleExpand={() =>
+                              setUniverseExpandedByPid((prev) => ({
+                                ...prev,
+                                [prob.problem_id]: !prev[prob.problem_id],
+                              }))
+                            }
+                            onSelectOption={(oid) => handleSelectProblemOption(prob.problem_id, oid)}
+                            onCrossOutDrug={crossOutUnavailableDrug}
+                            onRestoreDrug={restoreCrossedOutDrug}
+                          />
 
                           {/* PIEZA C (Ola 3 · v2.35.0): Level-2 Validated Functional Family x Local Availability Fallback (Strictly E2 · Never confused with Level-1 MBE!) */}
                           {(prob.level2_family_fallback?.length ?? 0) > 0 && (
@@ -3753,7 +3888,8 @@ export function RegimenOptimizerModal({
                             );
                           })()}
                         </div>
-                      )}
+                        );
+                      })()}
                     </article>
                   );
                 })}
@@ -3890,110 +4026,134 @@ export function RegimenOptimizerModal({
                   </div>
 
                   <div className="space-y-2.5">
-                    {focusedGroup.options.map((opt) => {
-                      const sty = TIER_STYLES[opt.suitability_tier] || TIER_STYLES.good_with_monitoring;
-                      const isApplied = appliedOptionIds.includes(opt.option_id);
-                      return (
-                        <div key={opt.option_id} className={`rounded-xl border p-3.5 ${sty.wrap}`}>
-                          <div className="flex flex-wrap items-start justify-between gap-2">
-                            <div className="min-w-0 flex-1 space-y-1">
-                              <div className="flex flex-wrap items-center gap-1.5">
-                                <BapOptionBadges
-                                  isBapRecommended={opt.is_bap_recommended}
-                                  evidencePyramidLevel={opt.evidence_pyramid_level}
-                                  bapEvidenceWeightLabelEs={opt.bap_evidence_weight_label_es}
-                                  bapViabilityBandEs={opt.bap_viability_band_es}
-                                />
-                                <span className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold ${sty.pill}`}>
-                                  {opt.suitability_badge_es}
-                                </span>
-                                {opt.risk_reduction_pct > 0 && (
-                                  <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-extrabold text-emerald-800 ring-1 ring-emerald-300">
-                                    −{opt.risk_reduction_pct} % riesgo
-                                  </span>
-                                )}
-                                {opt.epistemic_layer && (
-                                  <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[9.5px] font-extrabold text-slate-800 ring-1 ring-slate-300">
-                                    {opt.epistemic_layer === "E1_DIRECT"
-                                      ? "E1 · Directa"
-                                      : opt.epistemic_layer === "E2_MECHANISTIC"
-                                        ? "E2 · Mecanística"
-                                        : "E3 · Orientativa"}
-                                  </span>
-                                )}
-                              </div>
-                              <div className="text-xs font-extrabold text-slate-950">{opt.title_es}</div>
-                              {opt.bap_rationale_es && (
-                                <p className="text-[10.5px] font-semibold text-indigo-900/90">
-                                  <strong>Criterio BAP:</strong> {opt.bap_rationale_es}
-                                </p>
-                              )}
-                              <p className="text-[11px] text-slate-700">
-                                <strong>MBE:</strong> {opt.mbe_guideline_basis_es}
-                              </p>
-                              <p className="text-[11px] text-slate-700">
-                                <strong>Mecanismo:</strong> {opt.mechanism_basis_es}
-                              </p>
-                              {opt.pgx_basis_es && (
-                                <p className="text-[11px] font-semibold text-violet-950">
-                                  <strong>PGx:</strong> {opt.pgx_basis_es}
-                                </p>
-                              )}
-                              {opt.organ_shift_warnings_es && opt.organ_shift_warnings_es.length > 0 && (
-                                <div className="space-y-0.5 rounded-lg bg-amber-50 px-2 py-1 text-[10.5px] font-bold text-amber-950 ring-1 ring-amber-300">
-                                  {opt.organ_shift_warnings_es.map((w, wi) => (
-                                    <div key={`pdow:${wi}`}>⚠️ {w}</div>
-                                  ))}
-                                </div>
-                              )}
-                              {opt.monitoring_thresholds_es && opt.monitoring_thresholds_es.length > 0 && (
-                                <div className="rounded-lg border border-teal-200 bg-teal-50/70 px-2 py-1 text-[10px] text-teal-950">
-                                  <strong>Umbrales de vigilancia:</strong> {opt.monitoring_thresholds_es.join(" · ")}
-                                </div>
-                              )}
-                            </div>
-                            <div className="flex flex-col items-end gap-1.5 shrink-0">
-                              <button
-                                type="button"
-                                onClick={() => onApplySingleOption(opt, false)}
-                                className="rounded-lg bg-indigo-900 px-3 py-1.5 text-[11px] font-extrabold text-white hover:bg-indigo-950"
-                              >
-                                {isApplied ? "✓ Aplicado" : "Aplicar al Plan"}
-                              </button>
-                              {((opt.action_type === "switch_drug" && opt.replacement_drug_es) ||
-                                (opt.action_type === "add_enabler" && opt.replacement_drug_es) ||
-                                opt.action_type === "deprescribe" ||
-                                (opt.action_type === "formulation_switch" && opt.confirmed_formulation_code)) && (
-                                <button
-                                  type="button"
-                                  onClick={() => onApplySingleOption(opt, true)}
-                                  className="inline-flex items-center gap-1 rounded-lg bg-teal-800 px-3 py-1.5 text-[11px] font-extrabold text-white hover:bg-teal-900"
-                                >
-                                  <RefreshCw className="h-3 w-3" />
-                                  Aplicar y Re-analizar
-                                </button>
-                              )}
-                              {(opt.action_type === "switch_drug" || opt.action_type === "add_enabler") &&
-                                opt.replacement_drug_inn_en && (
-                                  <button
-                                    type="button"
-                                    onClick={() =>
-                                      excludeCandidate(
-                                        opt.replacement_drug_inn_en!,
-                                        opt.replacement_drug_es || opt.replacement_drug_inn_en!,
-                                      )
-                                    }
-                                    className="inline-flex items-center gap-1 rounded-md bg-white px-2 py-0.5 text-[10.5px] font-extrabold text-amber-900 ring-1 ring-amber-300 hover:bg-amber-100"
-                                  >
-                                    <Ban className="h-3 w-3" />
-                                    Excluir
-                                  </button>
-                                )}
-                            </div>
-                          </div>
-                        </div>
+                    {(() => {
+                      const allDgOpts = getDrugGroupFullUniverse(
+                        focusedGroup.options,
+                        focusedGroup.extended_viable_options,
                       );
-                    })}
+                      const availDgOpts = allDgOpts.filter((o) => !isOptionCrossedOutByStock(o, crossedOutSet));
+                      const shownDgOpts = perDrugUniverseExpanded ? availDgOpts : availDgOpts.slice(0, 7);
+                      const extraDgCount = Math.max(0, availDgOpts.length - shownDgOpts.length);
+                      return (
+                        <>
+                          {shownDgOpts.map((opt, idx) => {
+                            const sty = TIER_STYLES[opt.suitability_tier] || TIER_STYLES.good_with_monitoring;
+                            const isApplied = appliedOptionIds.includes(opt.option_id);
+                            const isEffBap =
+                              crossedOutSet.size > 0
+                                ? idx === 0 && opt.suitability_tier !== "not_recommended"
+                                : Boolean(opt.is_bap_recommended);
+                            return (
+                              <div key={opt.option_id} className={`rounded-xl border p-3.5 ${sty.wrap}`}>
+                                <div className="flex flex-wrap items-start justify-between gap-2">
+                                  <div className="min-w-0 flex-1 space-y-1">
+                                    <div className="flex flex-wrap items-center gap-1.5">
+                                      <BapOptionBadges
+                                        isBapRecommended={isEffBap}
+                                        evidencePyramidLevel={opt.evidence_pyramid_level}
+                                        bapEvidenceWeightLabelEs={opt.bap_evidence_weight_label_es}
+                                        bapViabilityBandEs={opt.bap_viability_band_es}
+                                      />
+                                      <span className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold ${sty.pill}`}>
+                                        {opt.suitability_badge_es}
+                                      </span>
+                                      {opt.epistemic_layer && (
+                                        <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[9.5px] font-extrabold text-slate-800 ring-1 ring-slate-300">
+                                          {opt.epistemic_layer === "E1_DIRECT"
+                                            ? "E1 · Directa"
+                                            : opt.epistemic_layer === "E2_MECHANISTIC"
+                                              ? "E2 · Mecanística"
+                                              : "E3 · Orientativa"}
+                                        </span>
+                                      )}
+                                    </div>
+                                    <div className="text-xs font-extrabold text-slate-950">{opt.title_es}</div>
+                                    {opt.bap_rationale_es && (
+                                      <p className="text-[10.5px] font-semibold text-indigo-900/90">
+                                        <strong>Criterio BAP:</strong> {opt.bap_rationale_es}
+                                      </p>
+                                    )}
+                                    <RiskProfileDeltaStrip delta={opt.risk_profile_delta} compact />
+                                    <p className="text-[11px] text-slate-700">
+                                      <strong>MBE:</strong> {opt.mbe_guideline_basis_es}
+                                    </p>
+                                    <p className="text-[11px] text-slate-700">
+                                      <strong>Mecanismo:</strong> {opt.mechanism_basis_es}
+                                    </p>
+                                    {opt.pgx_basis_es && (
+                                      <p className="text-[11px] font-semibold text-violet-950">
+                                        <strong>PGx:</strong> {opt.pgx_basis_es}
+                                      </p>
+                                    )}
+                                    {opt.organ_shift_warnings_es && opt.organ_shift_warnings_es.length > 0 && (
+                                      <div className="space-y-0.5 rounded-lg bg-amber-50 px-2 py-1 text-[10.5px] font-bold text-amber-950 ring-1 ring-amber-300">
+                                        {opt.organ_shift_warnings_es.map((w, wi) => (
+                                          <div key={`pdow:${wi}`}>⚠️ {w}</div>
+                                        ))}
+                                      </div>
+                                    )}
+                                    {opt.monitoring_thresholds_es && opt.monitoring_thresholds_es.length > 0 && (
+                                      <div className="rounded-lg border border-teal-200 bg-teal-50/70 px-2 py-1 text-[10px] text-teal-950">
+                                        <strong>Umbrales de vigilancia:</strong> {opt.monitoring_thresholds_es.join(" · ")}
+                                      </div>
+                                    )}
+                                  </div>
+                                  <div className="flex flex-col items-end gap-1.5 shrink-0">
+                                    <button
+                                      type="button"
+                                      onClick={() => onApplySingleOption(opt, false)}
+                                      className="rounded-lg bg-indigo-900 px-3 py-1.5 text-[11px] font-extrabold text-white hover:bg-indigo-950"
+                                    >
+                                      {isApplied ? "✓ Aplicado" : "Aplicar al Plan"}
+                                    </button>
+                                    {((opt.action_type === "switch_drug" && opt.replacement_drug_es) ||
+                                      (opt.action_type === "add_enabler" && opt.replacement_drug_es) ||
+                                      opt.action_type === "deprescribe" ||
+                                      (opt.action_type === "formulation_switch" && opt.confirmed_formulation_code)) && (
+                                      <button
+                                        type="button"
+                                        onClick={() => onApplySingleOption(opt, true)}
+                                        className="inline-flex items-center gap-1 rounded-lg bg-teal-800 px-3 py-1.5 text-[11px] font-extrabold text-white hover:bg-teal-900"
+                                      >
+                                        <RefreshCw className="h-3 w-3" />
+                                        Aplicar y Re-analizar
+                                      </button>
+                                    )}
+                                    {(opt.action_type === "switch_drug" || opt.action_type === "add_enabler") &&
+                                      opt.replacement_drug_inn_en && (
+                                        <button
+                                          type="button"
+                                          onClick={() =>
+                                            crossOutUnavailableDrug(
+                                              opt.replacement_drug_inn_en!,
+                                              opt.replacement_drug_es || opt.replacement_drug_inn_en!,
+                                            )
+                                          }
+                                          className="inline-flex items-center gap-1 rounded-md bg-white px-2 py-0.5 text-[10.5px] font-extrabold text-amber-900 ring-1 ring-amber-300 hover:bg-amber-100"
+                                        >
+                                          <Ban className="h-3 w-3" />
+                                          No hay aquí
+                                        </button>
+                                      )}
+                                  </div>
+                                </div>
+                              </div>
+                            );
+                          })}
+                          {(extraDgCount > 0 || perDrugUniverseExpanded) && (
+                            <button
+                              type="button"
+                              onClick={() => setPerDrugUniverseExpanded((v) => !v)}
+                              className="w-full rounded-xl border border-indigo-200 bg-indigo-50/60 px-3 py-2 text-xs font-extrabold text-indigo-950 hover:bg-indigo-100"
+                            >
+                              {perDrugUniverseExpanded
+                                ? "Mostrar vista compacta (Top 7)"
+                                : `Ver todas las opciones viables de ${focusedGroup.drug_inn_es} (+${extraDgCount} más)`}
+                            </button>
+                          )}
+                        </>
+                      );
+                    })()}
                   </div>
 
                   {/* Per-Drug Criterion-4 Transparency: Families reviewed & candidates discarded in live simulation */}
@@ -4169,6 +4329,7 @@ export function RegimenOptimizerModal({
                   <p className="text-[10.5px] text-slate-600">
                     {verifiedBundle.summary_es}
                   </p>
+                  <RiskProfileDeltaStrip delta={verifiedBundle.risk_profile_delta} compact />
                 </>
               ) : (
                 <p className="text-[10.5px] text-slate-600">

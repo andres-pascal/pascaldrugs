@@ -426,6 +426,27 @@ export type EvidencePyramidLevel =
   | "nivel_2_protocol_pgx"
   | "nivel_3_mechanistic_bridge"
   | "nivel_4_exploratory_anchor";
+
+export type PrimaryRiskBenefitAxis =
+  | "D1_acute_critical"
+  | "D2_organ_convergence"
+  | "D3_therapeutic_coverage"
+  | "D4_chronic_tolerability"
+  | "monitoring_only";
+
+export interface ClinicalRiskProfileDelta {
+  primary_benefit_axis: PrimaryRiskBenefitAxis;
+  headline_es: string;
+  d1_acute_before: number;
+  d1_acute_after: number;
+  d1_summary_es: string;
+  d2_organ_status: "relieved" | "neutral" | "tradeoff_caution" | "worsened_vulnerable";
+  d2_summary_es: string;
+  d3_coverage_status: "preserved_or_restored" | "needs_protocol_adjustment" | "underexposure_or_gap";
+  d3_summary_es: string;
+  d4_chronic_status: "reduced" | "neutral" | "increased";
+  d4_summary_es: string;
+}
 export type RescueKindCode =
   | "deprescribe"
   | "formulation_switch"
@@ -2432,6 +2453,7 @@ export interface SimulatedReplacementOption {
   bap_viability_band_es?: string;
   is_bap_recommended?: boolean;
   bap_rationale_es?: string;
+  risk_profile_delta?: ClinicalRiskProfileDelta | null;
 }
 
 export interface AlertDrugOptimizationGroup {
@@ -2447,6 +2469,8 @@ export interface AlertDrugOptimizationGroup {
   is_conflict_hub: boolean;
   active_alert_summaries_es: string[];
   options: SimulatedReplacementOption[];
+  extended_viable_options?: SimulatedReplacementOption[];
+  total_viable_count?: number;
 }
 
 export interface TherapeuticDomainCluster {
@@ -2561,7 +2585,7 @@ export interface LocalFormularyOverlayInput {
   unavailable_inns: string[];
   preferred_inns: string[];
   stocked_inns?: string[];
-  stock_mode?: "preferred_overlay" | "strict_arsenal_whitelist";
+  stock_mode?: "open_overlay" | "preferred_overlay" | "strict_arsenal_whitelist";
   institution_label_es?: string | null;
   formulary_version?: string | null;
   stock_snapshot_iso?: string | null;
@@ -2672,6 +2696,7 @@ export interface ProblemResolutionOption {
   bap_viability_band_es?: string;
   is_bap_recommended?: boolean;
   bap_rationale_es?: string;
+  risk_profile_delta?: ClinicalRiskProfileDelta | null;
 }
 
 export interface ConflictProblemItem {
@@ -2712,6 +2737,8 @@ export interface ConflictProblemItem {
   level2_family_fallback?: Level2FamilyLocalCandidate[];
   three_corner_pareto?: ThreeCornerParetoResolution | null;
   options: ProblemResolutionOption[];
+  extended_viable_options?: ProblemResolutionOption[];
+  total_viable_count?: number;
 }
 
 export interface GraphExplanationHighlight {
@@ -2817,6 +2844,7 @@ export interface FullResolutionBundle {
   abandoned_pathology_warnings_es?: string[];
   evidence_pyramid_counts?: Record<string, number>;
   bap_pyramid_summary_es?: string;
+  risk_profile_delta?: ClinicalRiskProfileDelta | null;
 }
 
 export interface DisambiguationChoiceChip {

@@ -32,9 +32,13 @@ import math
 from typing import Any, Literal, Sequence
 
 from app.schemas import (
+    ClinicalRiskProfileDelta,
     EvidencePyramidLevel,
     GraphResolutionStep,
+    OrganConvergenceShift,
+    PrimaryRiskBenefitAxis,
     ProblemResolutionOption,
+    SimulatedAlertCounts,
     SimulatedReplacementOption,
 )
 
@@ -583,3 +587,159 @@ def summarize_bundle_bap_pyramid(steps: Sequence[GraphResolutionStep]) -> tuple[
         + ". Prioridad ordenada por ecuación Bellman–Aubin–Pascal (viabilidad de Aubin + peso epistémico MBE)."
     )
     return counts, summary
+
+
+def _acute_critical_count(counts: SimulatedAlertCounts | None) -> int:
+    """Natural count of acute severe / hard-stop clinical hazards (D1)."""
+    if counts is None:
+        return 0
+    return (
+        int(counts.allergies or 0)
+        + int(counts.organ_contra or 0)
+        + int(counts.hospital_4axis_critical or 0)
+        + int(counts.pgx_actionable or 0)
+        + int(counts.major_ddi or 0)
+    )
+
+
+def _chronic_burden_count(counts: SimulatedAlertCounts | None) -> int:
+    """Natural count of chronic/tolerability alerts (D4: duplications + moderate DDIs + phenoconversions + ACB)."""
+    if counts is None:
+        return 0
+    return (
+        int(counts.duplications or 0)
+        + int(counts.moderate_ddi or 0)
+        + int(counts.phenoconversions or 0)
+        + int(counts.acb_total or 0)
+    )
+
+
+def build_clinical_risk_profile_delta(
+    *,
+    alerts_before: SimulatedAlertCounts | None,
+    alerts_after: SimulatedAlertCounts | None,
+    organ_shift_status: str = "none",
+    organ_shifts: Sequence[OrganConvergenceShift] = (),
+    preserves_pathology_coverage: bool = True,
+    preserves_protected_anchors: bool = True,
+    action_type: str = "switch_drug",
+    resolution_status: str = "eliminated",
+    resolves_target: bool = True,
+    cascade_count: int = 0,
+) -> ClinicalRiskProfileDelta:
+    """Build transparent 4-dimension clinical risk decomposition (D1–D4 · No-SaMD · zero 0–100 scores)."""
+    d1_before = _acute_critical_count(alerts_before)
+    d1_after = _acute_critical_count(alerts_after)
+    d1_drop = d1_before - d1_after
+
+    if action_type == "monitor_keep" or resolution_status == "monitored_anchor":
+        d1_summary = (
+            f"Vigilancia documentada ({d1_after} alerta(s) crítica(s) bajo umbrales)"
+            if d1_after > 0
+            else "Sin alertas agudas mayores adicionales"
+        )
+    elif d1_drop > 0:
+        d1_summary = f"Agudo D1: {d1_before} → {d1_after} (−{d1_drop} alerta crítica/mayor)"
+    elif d1_drop < 0:
+        d1_summary = f"Agudo D1: {d1_before} → {d1_after} (+{abs(d1_drop)} nueva alerta)"
+    elif resolves_target:
+        d1_summary = f"Conflicto objetivo despejado (agudas: {d1_after})"
+    else:
+        d1_summary = f"Agudas sin cambio ({d1_after})"
+
+    # D2: Organ convergence & 4-axis hospital load
+    hosp_before = int((alerts_before.hospital_4axis_major or 0) + (alerts_before.hospital_4axis_moderate or 0)) if alerts_before else 0
+    hosp_after = int((alerts_after.hospital_4axis_major or 0) + (alerts_after.hospital_4axis_moderate or 0)) if alerts_after else 0
+    improved_organs = [s.label_es.split(" y ")[0] for s in organ_shifts if s.direction == "improved"]
+    worsened_organs = [s.label_es.split(" y ")[0] for s in organ_shifts if s.direction in ("worsened", "tradeoff_caution")]
+
+    if organ_shift_status == "avoid_vulnerable_organ":
+        d2_status: Literal["relieved", "neutral", "tradeoff_caution", "worsened_vulnerable"] = "worsened_vulnerable"
+        d2_summary = f"Sobrecarga en órgano vulnerable ({', '.join(worsened_organs[:2]) or 'revisar eje'})"
+    elif organ_shift_status == "caution_monitor":
+        d2_status = "tradeoff_caution"
+        d2_summary = f"Vigilar eje orgánico ({', '.join(worsened_organs[:2]) or 'control dirigido'})"
+    elif improved_organs or hosp_after < hosp_before:
+        d2_status = "relieved"
+        if improved_organs:
+            d2_summary = f"Alivia eje {', '.join(improved_organs[:2])}"
+        else:
+            d2_summary = f"Alivia carga 4-ejes ({hosp_before} → {hosp_after})"
+    else:
+        d2_status = "neutral"
+        d2_summary = "Sin sobrecarga orgánica nueva"
+
+    # D3: Therapeutic coverage / underexposure / anchor preservation
+    if not preserves_pathology_coverage:
+        d3_status: Literal["preserved_or_restored", "needs_protocol_adjustment", "underexposure_or_gap"] = "underexposure_or_gap"
+        d3_summary = "Revisar cobertura de patología de base"
+    elif not preserves_protected_anchors or action_type in ("dose_adjust", "schedule_space", "add_enabler", "formulation_switch"):
+        if not preserves_protected_anchors:
+            d3_status = "needs_protocol_adjustment"
+            d3_summary = "Involucra ancla protegida (confirmar con especialista)"
+        else:
+            d3_status = "preserved_or_restored"
+            d3_summary = "Cobertura y anclas intactas (protocolo dirigido)"
+    else:
+        d3_status = "preserved_or_restored"
+        d3_summary = "Cobertura de patologías y anclas intactas"
+
+    # D4: Chronic / geriatric / tolerability burden (ACB, duplications, moderate DDI, phenoconversion)
+    d4_before = _chronic_burden_count(alerts_before)
+    d4_after = _chronic_burden_count(alerts_after)
+    acb_before = int(alerts_before.acb_total or 0) if alerts_before else 0
+    acb_after = int(alerts_after.acb_total or 0) if alerts_after else 0
+    dup_before = int(alerts_before.duplications or 0) if alerts_before else 0
+    dup_after = int(alerts_after.duplications or 0) if alerts_after else 0
+
+    if d4_after < d4_before:
+        d4_status: Literal["reduced", "neutral", "increased"] = "reduced"
+        bits: list[str] = []
+        if acb_after < acb_before:
+            bits.append(f"ACB {acb_before}→{acb_after}")
+        if dup_after < dup_before:
+            bits.append(f"duplicidad {dup_before}→{dup_after}")
+        if not bits:
+            bits.append(f"carga crónica {d4_before}→{d4_after}")
+        d4_summary = "Reduce " + " · ".join(bits)
+    elif d4_after > d4_before:
+        d4_status = "increased"
+        d4_summary = f"ACB {acb_before}→{acb_after}" if acb_after > acb_before else f"Carga crónica {d4_before}→{d4_after}"
+    else:
+        d4_status = "neutral"
+        d4_summary = f"ACB estable ({acb_after})" if acb_after > 0 else "Sin carga crónica añadida"
+
+    # Primary clinical benefit axis & 1-line headline
+    if action_type == "monitor_keep" or resolution_status == "monitored_anchor":
+        primary_axis: PrimaryRiskBenefitAxis = "monitoring_only"
+        headline = f"Vigilancia documentada · {d3_summary}"
+    elif d1_drop > 0:
+        primary_axis = "D1_acute_critical"
+        extra = f" · +{cascade_count} en cascada" if cascade_count > 0 else ""
+        headline = f"Reduce riesgo agudo D1 ({d1_before}→{d1_after}){extra} · {d2_summary}"
+    elif d2_status == "relieved":
+        primary_axis = "D2_organ_convergence"
+        headline = f"{d2_summary} · {d3_summary}"
+    elif d4_status == "reduced":
+        primary_axis = "D4_chronic_tolerability"
+        headline = f"{d4_summary} · {d3_summary}"
+    elif resolves_target:
+        primary_axis = "D3_therapeutic_coverage"
+        headline = f"Resuelve conflicto preservando eficacia · {d2_summary}"
+    else:
+        primary_axis = "monitoring_only"
+        headline = f"{d1_summary} · {d2_summary}"
+
+    return ClinicalRiskProfileDelta(
+        primary_benefit_axis=primary_axis,
+        headline_es=headline,
+        d1_acute_before=d1_before,
+        d1_acute_after=d1_after,
+        d1_summary_es=d1_summary,
+        d2_organ_status=d2_status,
+        d2_summary_es=d2_summary,
+        d3_coverage_status=d3_status,
+        d3_summary_es=d3_summary,
+        d4_chronic_status=d4_status,
+        d4_summary_es=d4_summary,
+    )

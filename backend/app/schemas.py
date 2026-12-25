@@ -329,6 +329,31 @@ EvidencePyramidLevel = Literal[
     "nivel_3_mechanistic_bridge",
     "nivel_4_exploratory_anchor",
 ]
+PrimaryRiskBenefitAxis = Literal[
+    "D1_acute_critical",
+    "D2_organ_convergence",
+    "D3_therapeutic_coverage",
+    "D4_chronic_tolerability",
+    "monitoring_only",
+]
+
+
+class ClinicalRiskProfileDelta(BaseModel):
+    """Explicit 4-dimension clinical benefit breakdown replacing opaque '-% riesgo' (No-SaMD · 0% PHI)."""
+
+    primary_benefit_axis: PrimaryRiskBenefitAxis = "D1_acute_critical"
+    headline_es: str
+    d1_acute_before: int = 0
+    d1_acute_after: int = 0
+    d1_summary_es: str
+    d2_organ_status: Literal["relieved", "neutral", "tradeoff_caution", "worsened_vulnerable"] = "neutral"
+    d2_summary_es: str
+    d3_coverage_status: Literal["preserved_or_restored", "needs_protocol_adjustment", "underexposure_or_gap"] = (
+        "preserved_or_restored"
+    )
+    d3_summary_es: str
+    d4_chronic_status: Literal["reduced", "neutral", "increased"] = "neutral"
+    d4_summary_es: str
 ClinicalConditionCode = Literal[
     # 20 P0 Core Clinical Conditions (Ola 1 · v2.34.0)
     "mechanical_heart_valve",
@@ -2338,7 +2363,7 @@ class LocalFormularyOverlayInput(BaseModel):
     unavailable_inns: list[str] = Field(default_factory=list, max_length=1500)
     preferred_inns: list[str] = Field(default_factory=list, max_length=1500)
     stocked_inns: list[str] = Field(default_factory=list, max_length=1500)
-    stock_mode: Literal["open_overlay", "strict_arsenal_whitelist"] = "open_overlay"
+    stock_mode: Literal["open_overlay", "preferred_overlay", "strict_arsenal_whitelist"] = "open_overlay"
     institution_label_es: str | None = Field(default=None, max_length=100)
     formulary_version: str | None = Field(default=None, max_length=48)
     stock_snapshot_iso: str | None = Field(default=None, max_length=32)
@@ -2434,6 +2459,7 @@ class SimulatedReplacementOption(BaseModel):
     bap_viability_band_es: str = ""
     is_bap_recommended: bool = False
     bap_rationale_es: str = ""
+    risk_profile_delta: ClinicalRiskProfileDelta | None = None
 
 
 class AlertDrugOptimizationGroup(BaseModel):
@@ -2449,6 +2475,8 @@ class AlertDrugOptimizationGroup(BaseModel):
     is_conflict_hub: bool = False
     active_alert_summaries_es: list[str] = Field(default_factory=list)
     options: list[SimulatedReplacementOption] = Field(default_factory=list)
+    extended_viable_options: list[SimulatedReplacementOption] = Field(default_factory=list)
+    total_viable_count: int = 0
 
 
 class TherapeuticDomainCluster(BaseModel):
@@ -2597,6 +2625,7 @@ class ProblemResolutionOption(BaseModel):
     bap_viability_band_es: str = ""
     is_bap_recommended: bool = False
     bap_rationale_es: str = ""
+    risk_profile_delta: ClinicalRiskProfileDelta | None = None
 
 
 class MusConstraintItem(BaseModel):
@@ -2712,6 +2741,8 @@ class ConflictProblemItem(BaseModel):
     level2_family_fallback: list[Level2FamilyLocalCandidate] = Field(default_factory=list)
     three_corner_pareto: ThreeCornerParetoResolution | None = None
     options: list[ProblemResolutionOption] = Field(default_factory=list)
+    extended_viable_options: list[ProblemResolutionOption] = Field(default_factory=list)
+    total_viable_count: int = 0
 
 
 class GraphExplanationHighlight(BaseModel):
@@ -2819,6 +2850,7 @@ class FullResolutionBundle(BaseModel):
     abandoned_pathology_warnings_es: list[str] = Field(default_factory=list)
     evidence_pyramid_counts: dict[str, int] = Field(default_factory=dict)
     bap_pyramid_summary_es: str = ""
+    risk_profile_delta: ClinicalRiskProfileDelta | None = None
 
 
 class DisambiguationChoiceChip(BaseModel):

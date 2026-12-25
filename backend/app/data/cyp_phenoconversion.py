@@ -2024,7 +2024,35 @@ def _apply_v2370_class_symmetry_hydration() -> None:
         ENZYME_ROLES_BY_DRUG[inn] = existing
 
 
+def _apply_v2490_enzyme_hygiene_normalization() -> None:
+    """Canonicalize BCRP -> ABCG2 and normalize substrate strength 'moderate' -> 'major' across ENZYME_ROLES_BY_DRUG."""
+    for inn, roles in list(ENZYME_ROLES_BY_DRUG.items()):
+        normalized: list[EnzymeRoleSpec] = []
+        seen_keys: set[tuple[str, str]] = set()
+        for r in roles:
+            enz = "ABCG2" if r.enzyme == "BCRP" else r.enzyme
+            strength = "major" if (r.role == "substrate" and r.strength == "moderate") else r.strength
+            key = (enz, r.role)
+            if key in seen_keys:
+                continue
+            seen_keys.add(key)
+            if enz != r.enzyme or strength != r.strength:
+                normalized.append(
+                    EnzymeRoleSpec(
+                        enzyme=enz,
+                        role=r.role,
+                        strength=strength,
+                        is_prodrug_activation=r.is_prodrug_activation,
+                        note_es=r.note_es,
+                    )
+                )
+            else:
+                normalized.append(r)
+        ENZYME_ROLES_BY_DRUG[inn] = normalized
+
+
 _normalize_pd_risk_tags_v2310()
 _backfill_hemato_immuno_pd_tags_v2312()
 _apply_v2320_renal_parity_expansion()
 _apply_v2370_class_symmetry_hydration()
+_apply_v2490_enzyme_hygiene_normalization()

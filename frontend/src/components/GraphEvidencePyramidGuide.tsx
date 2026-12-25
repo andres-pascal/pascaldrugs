@@ -2,12 +2,17 @@
 
 import { useState } from "react";
 import {
+  Ban,
   BookOpen,
   CheckCircle2,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
+  ChevronUp,
   GitBranch,
   Layers,
+  ListFilter,
+  RotateCcw,
   ShieldCheck,
   Sparkles,
   Star,
@@ -19,7 +24,15 @@ import {
   BAP_PYRAMID_TIERS,
   getBapPyramidTierMeta,
 } from "@/lib/graphTutorial";
-import type { EvidencePyramidLevel } from "@/lib/types";
+import {
+  groupUniverseOptions,
+  type ProblemUniverseView,
+} from "@/lib/viableUniverse";
+import type {
+  ClinicalRiskProfileDelta,
+  EvidencePyramidLevel,
+  ProblemResolutionOption,
+} from "@/lib/types";
 
 interface BapOptionBadgesProps {
   isBapRecommended?: boolean;
@@ -61,6 +74,253 @@ export function BapOptionBadges({
         </span>
       )}
     </>
+  );
+}
+
+interface RiskProfileDeltaStripProps {
+  delta?: ClinicalRiskProfileDelta | null;
+  compact?: boolean;
+}
+
+/** Explicit 4-dimension clinical risk breakdown (D1-D4 · No-SaMD) replacing opaque '-% riesgo'. */
+export function RiskProfileDeltaStrip({ delta, compact = false }: RiskProfileDeltaStripProps) {
+  if (!delta) return null;
+
+  const d1Drop = delta.d1_acute_before - delta.d1_acute_after;
+  const d1Tone =
+    d1Drop > 0
+      ? "bg-emerald-50 text-emerald-950 ring-emerald-300"
+      : d1Drop < 0
+        ? "bg-rose-50 text-rose-950 ring-rose-300"
+        : "bg-slate-50 text-slate-800 ring-slate-200";
+
+  const d2Tone =
+    delta.d2_organ_status === "relieved"
+      ? "bg-emerald-50 text-emerald-950 ring-emerald-300"
+      : delta.d2_organ_status === "tradeoff_caution"
+        ? "bg-amber-50 text-amber-950 ring-amber-300"
+        : delta.d2_organ_status === "worsened_vulnerable"
+          ? "bg-rose-50 text-rose-950 ring-rose-300"
+          : "bg-slate-50 text-slate-700 ring-slate-200";
+
+  const d3Tone =
+    delta.d3_coverage_status === "preserved_or_restored"
+      ? "bg-teal-50 text-teal-950 ring-teal-300"
+      : delta.d3_coverage_status === "needs_protocol_adjustment"
+        ? "bg-amber-50 text-amber-950 ring-amber-300"
+        : "bg-rose-50 text-rose-950 ring-rose-300";
+
+  const d4Tone =
+    delta.d4_chronic_status === "reduced"
+      ? "bg-emerald-50 text-emerald-950 ring-emerald-300"
+      : delta.d4_chronic_status === "increased"
+        ? "bg-amber-50 text-amber-950 ring-amber-300"
+        : "bg-slate-50 text-slate-700 ring-slate-200";
+
+  return (
+    <div
+      className={`flex flex-wrap items-center gap-1 ${compact ? "pt-0.5" : "pt-1"}`}
+      title={`Desglose explícito de riesgo (D1 Agudo · D2 Órganos · D3 Cobertura · D4 Crónico): ${delta.headline_es}`}
+    >
+      <span className={`rounded-md px-1.5 py-0.5 text-[9.5px] font-bold ring-1 ${d1Tone}`}>
+        <strong>D1</strong> {delta.d1_summary_es}
+      </span>
+      <span className={`rounded-md px-1.5 py-0.5 text-[9.5px] font-bold ring-1 ${d2Tone}`}>
+        <strong>D2</strong> {delta.d2_summary_es}
+      </span>
+      <span className={`rounded-md px-1.5 py-0.5 text-[9.5px] font-bold ring-1 ${d3Tone}`}>
+        <strong>D3</strong> {delta.d3_summary_es}
+      </span>
+      <span className={`rounded-md px-1.5 py-0.5 text-[9.5px] font-bold ring-1 ${d4Tone}`}>
+        <strong>D4</strong> {delta.d4_summary_es}
+      </span>
+    </div>
+  );
+}
+
+interface ViableUniverseDrawerProps {
+  problemId: string;
+  universe: ProblemUniverseView;
+  selectedOptionId?: string | null;
+  expanded: boolean;
+  onToggleExpand: () => void;
+  onSelectOption: (optionId: string) => void;
+  onCrossOutDrug: (innEn: string, displayEs: string) => void;
+  onRestoreDrug: (innEn: string) => void;
+}
+
+/** Expandable full viable universe drawer with 1-click stock deselection (0 ms client re-crowning). */
+export function ViableUniverseDrawer({
+  problemId,
+  universe,
+  selectedOptionId,
+  expanded,
+  onToggleExpand,
+  onSelectOption,
+  onCrossOutDrug,
+  onRestoreDrug,
+}: ViableUniverseDrawerProps) {
+  const hasExtra = universe.overflowAvailable.length > 0;
+  const hasCrossed = universe.crossedOutOptions.length > 0;
+  const hasAnySwaps = universe.allOptions.some(
+    (o) => (o.action_type === "switch_drug" || o.action_type === "add_enabler") && o.replacement_drug_inn_en,
+  );
+  if (!hasExtra && !hasCrossed && (!hasAnySwaps || universe.allOptions.length <= 2)) {
+    return null;
+  }
+
+  const availableAll = [...universe.primaryVisible, ...universe.overflowAvailable];
+  const buckets = groupUniverseOptions(availableAll);
+
+  const renderRow = (opt: ProblemResolutionOption) => {
+    const tier = getBapPyramidTierMeta(opt.evidence_pyramid_level);
+    const isPicked = selectedOptionId === opt.option_id;
+    const isEffectiveWinner = universe.effectiveBapWinnerId === opt.option_id;
+    const canCrossOut =
+      (opt.action_type === "switch_drug" || opt.action_type === "add_enabler") &&
+      Boolean(opt.replacement_drug_inn_en);
+
+    return (
+      <div
+        key={`uni:${problemId}:${opt.option_id}`}
+        className={`flex flex-wrap items-center justify-between gap-2 rounded-lg border px-2.5 py-1.5 text-[10.5px] ${
+          isPicked
+            ? "border-indigo-400 bg-indigo-50/75"
+            : "border-slate-200 bg-white hover:border-indigo-200"
+        }`}
+      >
+        <div className="min-w-0 flex-1 space-y-0.5">
+          <div className="flex flex-wrap items-center gap-1">
+            {isEffectiveWinner && (
+              <span className="inline-flex items-center gap-0.5 rounded-full bg-indigo-900 px-1.5 py-0.5 text-[9px] font-extrabold text-amber-200">
+                <Star className="h-2.5 w-2.5 fill-amber-300 text-amber-300" aria-hidden="true" />
+                BAP #1
+              </span>
+            )}
+            <span className={`rounded-full px-1.5 py-0.5 text-[9px] font-extrabold ring-1 ${tier.pillClass}`}>
+              Nivel {tier.roman}
+            </span>
+            <span className="font-extrabold text-slate-900">{opt.title_es}</span>
+          </div>
+          {opt.risk_profile_delta && (
+            <div className="text-[9.5px] text-slate-600">{opt.risk_profile_delta.headline_es}</div>
+          )}
+        </div>
+        <div className="flex items-center gap-1 shrink-0">
+          <button
+            type="button"
+            onClick={() => onSelectOption(opt.option_id)}
+            className={`rounded-md px-2 py-1 text-[10px] font-extrabold transition ${
+              isPicked
+                ? "bg-indigo-800 text-white"
+                : "bg-indigo-50 text-indigo-900 ring-1 ring-indigo-200 hover:bg-indigo-100"
+            }`}
+          >
+            {isPicked ? "✓ Elegida" : "Elegir"}
+          </button>
+          {canCrossOut && (
+            <button
+              type="button"
+              onClick={() =>
+                onCrossOutDrug(
+                  opt.replacement_drug_inn_en!,
+                  opt.replacement_drug_es || opt.replacement_drug_inn_en!,
+                )
+              }
+              title="Tachar al instante (sin recargar toda la pantalla) si este medicamento no está disponible en tu centro"
+              className="inline-flex items-center gap-1 rounded-md bg-white px-2 py-1 text-[10px] font-extrabold text-amber-900 ring-1 ring-amber-300 hover:bg-amber-100"
+            >
+              <Ban className="h-3 w-3" aria-hidden="true" />
+              No hay aquí
+            </button>
+          )}
+        </div>
+      </div>
+    );
+  };
+
+  return (
+    <div className="rounded-xl border border-indigo-200/80 bg-indigo-50/35 px-3 py-2 text-[11px]">
+      <button
+        type="button"
+        onClick={onToggleExpand}
+        className="flex w-full items-center justify-between gap-2 text-left font-extrabold text-indigo-950 hover:text-indigo-800"
+      >
+        <span className="inline-flex flex-wrap items-center gap-1.5">
+          <ListFilter className="h-3.5 w-3.5 text-indigo-700" aria-hidden="true" />
+          <span>
+            Universo completo viable ({universe.allAvailableCount} disponibles
+            {hasExtra ? `, +${universe.overflowAvailable.length} adicionales` : ""}
+            {hasCrossed ? ` · ${universe.crossedOutOptions.length} sin stock aquí` : ""})
+          </span>
+          <span className="rounded-full bg-white px-2 py-0.5 text-[9.5px] font-bold text-indigo-800 ring-1 ring-indigo-200">
+            Tachar sin stock en 1 clic · 0 ms
+          </span>
+        </span>
+        {expanded ? (
+          <ChevronUp className="h-4 w-4 shrink-0 text-indigo-700" aria-hidden="true" />
+        ) : (
+          <ChevronDown className="h-4 w-4 shrink-0 text-indigo-700" aria-hidden="true" />
+        )}
+      </button>
+
+      {expanded && (
+        <div className="mt-2.5 space-y-2.5 border-t border-indigo-200/70 pt-2">
+          {buckets.mbeDirect.length > 0 && (
+            <div className="space-y-1">
+              <div className="text-[9.5px] font-extrabold uppercase tracking-wide text-emerald-900">
+                Sustitutos MBE directos · Niveles I–II ({buckets.mbeDirect.length})
+              </div>
+              {buckets.mbeDirect.map(renderRow)}
+            </div>
+          )}
+
+          {buckets.mechanistic.length > 0 && (
+            <div className="space-y-1">
+              <div className="text-[9.5px] font-extrabold uppercase tracking-wide text-sky-900">
+                Alternativas mecanísticas / puente · Nivel III ({buckets.mechanistic.length})
+              </div>
+              {buckets.mechanistic.map(renderRow)}
+            </div>
+          )}
+
+          {buckets.nonSwap.length > 0 && (
+            <div className="space-y-1">
+              <div className="text-[9.5px] font-extrabold uppercase tracking-wide text-slate-700">
+                Sin cambiar principio activo / vigilancia ({buckets.nonSwap.length})
+              </div>
+              {buckets.nonSwap.map(renderRow)}
+            </div>
+          )}
+
+          {hasCrossed && (
+            <div className="space-y-1 border-t border-amber-200 pt-2">
+              <div className="text-[9.5px] font-extrabold uppercase tracking-wide text-amber-900">
+                Tachadas por falta de stock ({universe.crossedOutOptions.length})
+              </div>
+              {universe.crossedOutOptions.map((opt) => (
+                <div
+                  key={`uni-x:${problemId}:${opt.option_id}`}
+                  className="flex items-center justify-between gap-2 rounded-lg border border-amber-200 bg-amber-50/60 px-2.5 py-1 text-[10.5px] text-slate-600"
+                >
+                  <span className="line-through">{opt.title_es}</span>
+                  {opt.replacement_drug_inn_en && (
+                    <button
+                      type="button"
+                      onClick={() => onRestoreDrug(opt.replacement_drug_inn_en!)}
+                      className="inline-flex items-center gap-1 rounded-md bg-white px-2 py-0.5 text-[10px] font-extrabold text-amber-950 ring-1 ring-amber-300 hover:bg-amber-100"
+                    >
+                      <RotateCcw className="h-3 w-3" aria-hidden="true" />
+                      Restaurar
+                    </button>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
   );
 }
 

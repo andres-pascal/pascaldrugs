@@ -137,11 +137,13 @@ class AdmissibilityVerdict:
 
 @dataclass
 class SuppressedCandidateLedger:
-    """Bounded Criterion-4 audit collector for suppressed optimizer candidates (max 25 unique entries)."""
+    """Bounded Criterion-4 audit collector for suppressed optimizer candidates (per-source fair budget)."""
 
-    max_entries: int = 25
+    max_entries: int = 120
+    max_per_source: int = 12
     items: list[SuppressedCandidateTraceItem] = field(default_factory=list)
     _seen: set[tuple[str, str, str]] = field(default_factory=set)
+    _per_source: dict[str, int] = field(default_factory=dict)
 
     def record(
         self,
@@ -160,11 +162,14 @@ class SuppressedCandidateLedger:
         if verdict.admissible or len(self.items) >= self.max_entries:
             return
         src = (source_inn_en or "").strip().lower()
+        if self._per_source.get(src, 0) >= self.max_per_source:
+            return
         cand = (candidate_inn_en or "").strip().lower()
         key = (src, cand, verdict.veto_gate_codes[0] if verdict.veto_gate_codes else "veto")
         if key in self._seen:
             return
         self._seen.add(key)
+        self._per_source[src] = self._per_source.get(src, 0) + 1
         entry = DRUG_BY_INN_EN.get(cand)
         disp_es = entry.inn_es.split(" (")[0].strip() if entry else cand
         self.items.append(
@@ -199,11 +204,14 @@ class SuppressedCandidateLedger:
         if len(self.items) >= self.max_entries:
             return
         src = (source_inn_en or "").strip().lower()
+        if self._per_source.get(src, 0) >= self.max_per_source:
+            return
         cand = (candidate_inn_en or "").strip().lower()
         key = (src, cand, veto_code)
         if key in self._seen:
             return
         self._seen.add(key)
+        self._per_source[src] = self._per_source.get(src, 0) + 1
         entry = DRUG_BY_INN_EN.get(cand)
         disp_es = entry.inn_es.split(" (")[0].strip() if entry else cand
         self.items.append(

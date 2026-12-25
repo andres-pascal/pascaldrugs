@@ -296,50 +296,116 @@ export function Footer({ countryIso2 = "ES", viewMode = "patient" }: FooterProps
         )}
 
         {!IS_NATIVE_SHELL && (
-          <div className="rounded-2xl border border-indigo-200 bg-gradient-to-r from-indigo-50/90 via-white to-teal-50/80 p-4 text-xs text-slate-800 shadow-2xs">
-            <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-              <div className="space-y-1.5">
-                <div className="inline-flex items-center gap-1.5 font-extrabold text-indigo-950">
-                  <Building2 className="h-4 w-4 text-indigo-700" aria-hidden="true" />
-                  <span>Contacto Institucional, Soporte Técnico y Entorno Hospitalario · Official Contact</span>
+          <section
+            aria-label="Entorno Hospitalario, UCI e Institucional"
+            className="overflow-hidden rounded-2xl border border-indigo-200/90 bg-gradient-to-br from-indigo-50/90 via-white to-teal-50/75 p-4 text-xs text-slate-800 shadow-xs sm:p-5"
+          >
+            <div className="grid gap-4 lg:grid-cols-[1.45fr_1fr] lg:items-center">
+              {/* Left column: clear institutional capability pitch + scannable clinical chips */}
+              <div className="space-y-3">
+                <div className="flex items-start gap-2.5">
+                  <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-indigo-900 text-white shadow-2xs">
+                    <Building2 className="h-4 w-4" aria-hidden="true" />
+                  </span>
+                  <div>
+                    <div className="text-sm font-extrabold tracking-tight text-indigo-950">
+                      Entorno Hospitalario, UCI e Institucional
+                    </div>
+                    <div className="text-[11px] font-semibold text-indigo-700/90">
+                      Hospital, ICU &amp; Institutional Clinical Deployments
+                    </div>
+                  </div>
                 </div>
-                <p className="leading-relaxed text-slate-700">
-                  <strong>ES:</strong> El entorno hospitalario cubre hasta <strong>40 medicamentos</strong> con abordaje{" "}
-                  <strong>nutricional, hepático, metabólico y renal</strong>.{" "}
-                  <em>
-                    Es posible adecuar protocolos institucionales, incluyendo Pascal Pro o petitorios basados en stock local.
-                  </em>
-                </p>
-                <p className="leading-relaxed text-slate-600">
-                  <strong>EN:</strong> The hospital environment covers up to <strong>40 medications</strong> with a{" "}
-                  <strong>nutritional, hepatic, metabolic, and renal</strong> clinical workflow.{" "}
-                  <em>
-                    Institutional protocols—including Pascal Pro or stock-based formularies—can be tailored to your center.
-                  </em>
-                </p>
+
+                {/* Scannable capability chips */}
+                <div className="flex flex-wrap gap-1.5">
+                  <span className="inline-flex items-center gap-1 rounded-full border border-indigo-200 bg-white px-2.5 py-0.5 text-[11px] font-bold text-indigo-950">
+                    <Layers className="h-3 w-3 text-indigo-700" aria-hidden="true" />
+                    Hasta 40 medicamentos
+                  </span>
+                  <span className="inline-flex items-center gap-1 rounded-full border border-teal-200 bg-white px-2.5 py-0.5 text-[11px] font-bold text-teal-950">
+                    <CheckCircle2 className="h-3 w-3 text-teal-700" aria-hidden="true" />
+                    4 ejes: Nutricional · Hepático · Metabólico · Renal
+                  </span>
+                  <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50/70 px-2.5 py-0.5 text-[11px] font-bold text-amber-950">
+                    <Zap className="h-3 w-3 text-amber-700" aria-hidden="true" />
+                    Petitorio / stock local en 0 ms
+                  </span>
+                  <span className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-[11px] font-bold text-slate-800">
+                    <Lock className="h-3 w-3 text-teal-700" aria-hidden="true" />
+                    0 % PHI · Offline-first · No-SaMD
+                  </span>
+                </div>
+
+                <div className="space-y-1.5 leading-relaxed">
+                  <p className="text-slate-700">
+                    <span className="mr-1.5 inline-block rounded bg-indigo-100 px-1.5 py-0.5 text-[10px] font-extrabold text-indigo-900">
+                      ES
+                    </span>
+                    Conciliación en urgencias, sala y UCI con motor multicapa <strong>BAP-Rx</strong> (5 lentes Pareto,
+                    Guardia PK-Temporal y comparador <strong>SmPC §4.8</strong>). Adecuamos{" "}
+                    <strong>protocolos institucionales</strong>, equipos <strong>Pascal Pro</strong> y{" "}
+                    <strong>petitorios basados en stock local</strong> para servicios, hospitales y redes de salud.
+                  </p>
+                  <p className="text-slate-600">
+                    <span className="mr-1.5 inline-block rounded bg-slate-200/80 px-1.5 py-0.5 text-[10px] font-extrabold text-slate-800">
+                      EN
+                    </span>
+                    Ward, ER &amp; ICU medication reconciliation powered by <strong>BAP-Rx</strong> (5 clinical Pareto
+                    lenses, PK-Temporal Washout Guard &amp; <strong>SmPC §4.8</strong>). Custom{" "}
+                    <strong>institutional protocols</strong>, <strong>Pascal Pro</strong> teams, and{" "}
+                    <strong>stock-based formularies</strong> can be tailored to your center.
+                  </p>
+                </div>
               </div>
-              <div className="flex shrink-0 flex-col gap-2 sm:flex-row md:flex-col">
-                <a
-                  href={`mailto:soporte@drugsconcomitant.com?subject=${encodeURIComponent(
-                    "Soporte / Entorno Hospitalario — Concomitant Pascal",
-                  )}`}
-                  className="inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-xl bg-indigo-900 px-4 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-indigo-950"
-                >
-                  <Mail className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                  soporte@drugsconcomitant.com
-                </a>
-                <a
-                  href={`mailto:contacto@drugsconcomitant.com?subject=${encodeURIComponent(
-                    "Contacto Institucional / Alianzas — Concomitant Pascal",
-                  )}`}
-                  className="inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-xl border border-indigo-300 bg-white px-4 py-1.5 text-xs font-bold text-indigo-900 transition hover:bg-indigo-50"
-                >
-                  <Mail className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                  contacto@drugsconcomitant.com
-                </a>
+
+              {/* Right column: structured contact action card */}
+              <div className="rounded-xl border border-indigo-200/80 bg-white/95 p-3.5 shadow-2xs space-y-2.5">
+                <div className="space-y-1">
+                  <div className="text-[10.5px] font-extrabold tracking-wide text-slate-500 uppercase">
+                    Pilotos UCI / Hospital · Stock · Soporte técnico
+                  </div>
+                  <a
+                    href={`mailto:soporte@drugsconcomitant.com?subject=${encodeURIComponent(
+                      "Piloto Hospitalario / Protocolos de Stock — Concomitant Pascal",
+                    )}&body=${encodeURIComponent(
+                      "Hola equipo Concomitant Pascal,\n\nNos interesa evaluar el Entorno Hospitalario / protocolos institucionales o basados en stock.\n\n- Institución / Servicio:\n- País:\n- Necesidad principal (Piloto UCI/Guardia · Petitorio stock · Licencias Pascal Pro):\n\nGracias.",
+                    )}`}
+                    className="inline-flex min-h-[40px] w-full items-center justify-center gap-2 rounded-xl bg-indigo-900 px-4 py-2 text-xs font-extrabold text-white shadow-xs transition hover:bg-indigo-950"
+                  >
+                    <Mail className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    soporte@drugsconcomitant.com
+                  </a>
+                </div>
+
+                <div className="space-y-1">
+                  <div className="text-[10.5px] font-extrabold tracking-wide text-slate-500 uppercase">
+                    Alianzas · Convenios académicos · Institucional
+                  </div>
+                  <a
+                    href={`mailto:contacto@drugsconcomitant.com?subject=${encodeURIComponent(
+                      "Contacto Institucional / Alianzas — Concomitant Pascal",
+                    )}`}
+                    className="inline-flex min-h-[36px] w-full items-center justify-center gap-2 rounded-xl border border-indigo-300 bg-indigo-50/40 px-4 py-1.5 text-xs font-bold text-indigo-950 transition hover:bg-indigo-100/70"
+                  >
+                    <Mail className="h-3.5 w-3.5 shrink-0 text-indigo-700" aria-hidden="true" />
+                    contacto@drugsconcomitant.com
+                  </a>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-2 text-[11px]">
+                  <span className="font-medium text-slate-500">Atención directa · 0 % PHI</span>
+                  <Link
+                    href="/profesionales"
+                    className="inline-flex items-center gap-1 font-extrabold text-indigo-800 hover:text-indigo-950 hover:underline"
+                  >
+                    <Award className="h-3.5 w-3.5" aria-hidden="true" />
+                    Planes Pro y Hospitalario →
+                  </Link>
+                </div>
               </div>
             </div>
-          </div>
+          </section>
         )}
 
         <div className="grid gap-3 border-t border-slate-100 pt-4 md:grid-cols-2">

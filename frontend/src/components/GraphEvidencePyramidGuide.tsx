@@ -9,6 +9,7 @@ import {
   ChevronLeft,
   ChevronRight,
   ChevronUp,
+  Clock,
   GitBranch,
   Layers,
   ListFilter,
@@ -36,6 +37,7 @@ import type {
   DecisionGeometryKind,
   EvidencePyramidLevel,
   ProblemResolutionOption,
+  TransitionPkProtocol,
 } from "@/lib/types";
 
 const DEFAULT_LENS_DESCRIPTORS: readonly ClinicalLensDescriptor[] = [
@@ -204,6 +206,59 @@ export function AdrTolerabilityClustersCard({ profile }: AdrTolerabilityClusters
         <div className="mt-1.5 text-[9.5px] font-semibold text-teal-900">
           Señales regulatorias: {profile.regulatory_flags_es.join(" · ")}
         </div>
+      )}
+    </div>
+  );
+}
+
+interface TransitionPkProtocolBadgeProps {
+  protocol?: TransitionPkProtocol | null;
+  compact?: boolean;
+}
+
+/** Automatic SmPC/FDA SPL §12.3 PK Transition, Washout & Steady-State Card (No-SaMD · 0% PHI). */
+export function TransitionPkProtocolBadge({
+  protocol,
+  compact = false,
+}: TransitionPkProtocolBadgeProps) {
+  if (!protocol) return null;
+  return (
+    <div
+      className={`rounded-lg border border-cyan-300 bg-cyan-50/75 text-cyan-950 ${
+        compact ? "px-2 py-1 text-[10px]" : "px-2.5 py-1.5 text-[10.5px]"
+      } space-y-0.5`}
+    >
+      <div className="flex flex-wrap items-center gap-1.5 font-extrabold text-cyan-950">
+        <Clock className="h-3 w-3 shrink-0 text-cyan-800" aria-hidden="true" />
+        <span>Guardia PK de Transición: {protocol.headline_es}</span>
+        {protocol.washout_driver_label_es && (
+          <span className="rounded-full bg-white/85 px-1.5 py-0.5 text-[9px] font-bold text-cyan-900 ring-1 ring-cyan-300">
+            {protocol.washout_driver_label_es}
+          </span>
+        )}
+      </div>
+      {protocol.washout_window_es && (
+        <div>
+          <strong>Lavado / transición:</strong> {protocol.washout_window_es}
+        </div>
+      )}
+      {protocol.steady_state_recheck_es && (
+        <div>
+          <strong>Estado estacionario:</strong> {protocol.steady_state_recheck_es}
+        </div>
+      )}
+      {protocol.accumulation_caution_es && (
+        <div className="font-semibold text-amber-950">
+          ⚠️ {protocol.accumulation_caution_es}
+        </div>
+      )}
+      {protocol.agility_note_es && (
+        <div className="text-cyan-900">
+          <strong>Cinética en agudos:</strong> {protocol.agility_note_es}
+        </div>
+      )}
+      {protocol.source_citation_es && !compact && (
+        <div className="text-[9.5px] opacity-80">Fuente: {protocol.source_citation_es}</div>
       )}
     </div>
   );

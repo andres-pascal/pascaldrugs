@@ -68,6 +68,7 @@ from app.engine.admissibility_gate import (
     verify_post_simulation_admissibility,
 )
 from app.engine.adr_tolerability_engine import evaluate_adr_tolerability_clusters
+from app.engine.pk_temporal_guard import build_transition_pk_protocol
 from app.engine.bap_evidence_pyramid import (
     CLINICAL_LENS_SPECS,
     annotate_and_crown_problem_options_multilens,
@@ -3671,6 +3672,13 @@ def _simulate_drug_options(
             resolution_status=o.resolution_status,
             resolves_target=o.risk_reduction_pct > 0,
         )
+        o.transition_pk_protocol = build_transition_pk_protocol(
+            action_type=o.action_type,
+            source_inn=o.source_drug_inn_en,
+            replacement_inn=o.replacement_drug_inn_en,
+            background_inns=[d.inn_en for d in baseline_drugs if d.inn_en != o.source_drug_inn_en],
+            profile=profile,
+        )
     return combined[:22]
 
 
@@ -3788,6 +3796,7 @@ def _to_graph_step(
             (prob_opt.evidence_pyramid_label_es if prob_opt and prob_opt.evidence_pyramid_label_es else opt.evidence_pyramid_label_es)
         ),
         is_bap_recommended=bool(prob_opt.is_bap_recommended if prob_opt else opt.is_bap_recommended),
+        transition_pk_protocol=(prob_opt.transition_pk_protocol if (prob_opt and prob_opt.transition_pk_protocol) else opt.transition_pk_protocol),
     )
 
 
@@ -5369,7 +5378,8 @@ def _build_conflict_problems(
         final_opts = [*primary_non_mon, *primary_mon]
         extended_prob_opts = overflow_opts[:18]
 
-        # Attach explicit 4-dimension clinical risk breakdown (D1-D4) onto every option (primary + extended)
+        # Attach explicit 4-dimension clinical risk breakdown (D1-D4) + automatic PK Transition Guard onto every option
+        bg_inns_all = [d.inn_en for d in baseline_drugs]
         for po in (*final_opts, *extended_prob_opts):
             sim_ref = option_by_id.get(po.option_id)
             po.risk_profile_delta = build_clinical_risk_profile_delta(
@@ -5383,6 +5393,13 @@ def _build_conflict_problems(
                 resolution_status=po.resolution_status,
                 resolves_target=pid in (po.resolves_problem_ids or []),
                 cascade_count=len(po.auto_resolves_sibling_problem_ids or []),
+            )
+            po.transition_pk_protocol = build_transition_pk_protocol(
+                action_type=po.action_type,
+                source_inn=po.source_drug_inn_en,
+                replacement_inn=po.replacement_drug_inn_en,
+                background_inns=[i for i in bg_inns_all if i != po.source_drug_inn_en],
+                profile=profile,
             )
 
         # Honest 6-State Resolvability Classification (v2.32.0: NEVER calls non-anchor dead-ends "fármaco ancla"!)

@@ -9,6 +9,7 @@ import re
 
 from app.data.drugs_es import DRUG_BY_INN_EN
 from app.data.pack_v260_youth_and_syrups import PEDIATRIC_LIQUID_TRAP_META
+from app.data.pk_temporal_tier1 import PK_TEMPORAL_TIER1
 from app.data.transversal_meta import get_transversal_meta
 from app.schemas import (
     AllergyAlert,
@@ -1019,6 +1020,22 @@ def build_daily_schedule(
             badges.append(f"Separar {sched.separate_cations_h} h de lácteos/calcio/hierro/Ensure®")
         if sched.consistent_time_daily and slot not in ("weekly_fixed", "single_dose", "prn_as_needed", "hold_confirm"):
             badges.append("Misma hora cada día")
+
+        # v2.51.0 PK-Temporal Tmax / GLP-1 delayed gastric emptying & Cmax peak staggering
+        pk_t = PK_TEMPORAL_TIER1.get(drug.inn_en)
+        has_glp1 = bool(active_inns_all & {"semaglutide", "tirzepatide", "dulaglutide", "liraglutide"})
+        if pk_t and pk_t.glp1_gastric_emptying_sensitive and has_glp1:
+            badges.append("GLP-1 puede retrasar Tmax oral")
+            pillbox_warnings.append(
+                f"{drug.inn_es}: el análogo GLP-1/GIP concomitante enlentece el vaciamiento gástrico y puede retrasar la absorción (Tmax) — mantener horario estable y vigilar respuesta clínica."
+            )
+        if pk_t and pk_t.cmax_driven_toxicity and slot in ("before_breakfast", "with_breakfast", "midday"):
+            cmax_peers = [
+                i for i in active_inns_all
+                if i != drug.inn_en and (PK_TEMPORAL_TIER1.get(i) and PK_TEMPORAL_TIER1[i].cmax_driven_toxicity)
+            ]
+            if cmax_peers:
+                badges.append("Pico Cmax: valorar toma nocturna")
 
         freq_lbl, times_lst = _infer_frequency_and_times(
             drug, slot, dinner_style, has_methotrexate, is_pediatric=(profile.age_band == "0-17")

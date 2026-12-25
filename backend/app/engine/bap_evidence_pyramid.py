@@ -32,6 +32,7 @@ import math
 from typing import Any, Literal, Sequence
 
 from app.data.mechanistic_tensor import get_mechanistic_tensor_index
+from app.data.pk_temporal_tier1 import PK_TEMPORAL_TIER1
 from app.engine.adr_tolerability_engine import compute_candidate_ram_hazard
 from app.schemas import (
     ClinicalLensDescriptor,
@@ -412,9 +413,10 @@ def _compute_mech_pk_ram_components(
         h_mech += 0.12
         footprint = "Protocolo clínico dirigido"
 
-    # 2. h_pk: washout inertia tier + NTI margin + renal active metabolite caution
+    # 2. h_pk: washout inertia tier + NTI margin + Tier-1 temporal agility/nonlinear/MBI + renal metabolite caution
     h_pk = 0.10
     tensor_sigma = 0.0
+    pk_spec = PK_TEMPORAL_TIER1.get((target_inn or "").strip().lower()) if target_inn else None
     if t is not None:
         tensor_sigma = 0.12 * (t.sigma_pk + t.sigma_pd)
         inertia_pen = {
@@ -432,8 +434,19 @@ def _compute_mech_pk_ram_components(
             h_pk += 0.10
         if t.onset_titration_profile == "slow_titration_weeks":
             h_pk += 0.16
+        if pk_spec is not None:
+            if pk_spec.is_nonlinear_pk:
+                h_pk += 0.14
+            if pk_spec.is_mbi_irreversible_inhibitor:
+                h_pk += 0.12
+            if pk_spec.icu_titration_agility == "high_agile":
+                h_pk = max(0.0, h_pk - 0.05)
+            elif pk_spec.icu_titration_agility == "low_sluggish":
+                h_pk += 0.08
 
-        if t.pk_washout_inertia_tier == "rapid" and t.nti_score < 0.70:
+        if (pk_spec and pk_spec.icu_titration_agility == "high_agile" and t.nti_score < 0.70) or (
+            t.pk_washout_inertia_tier == "rapid" and t.nti_score < 0.70
+        ):
             tags.append("Lavado ágil · sin cola larga")
         elif t.pk_washout_inertia_tier == "ultra_long_or_mbi":
             tags.append("Efecto cola / lavado prolongado")

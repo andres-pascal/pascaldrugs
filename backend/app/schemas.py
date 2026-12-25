@@ -385,6 +385,18 @@ class AdrTolerabilityClusterProfile(BaseModel):
     regulatory_flags_es: list[str] = Field(default_factory=list)
 
 
+class TransitionPkProtocol(BaseModel):
+    """Published SmPC/FDA SPL §12.3 washout, steady-state & accumulation transition guard (No-SaMD · 0% PHI)."""
+
+    headline_es: str
+    washout_window_es: str | None = None
+    washout_driver_label_es: str | None = None
+    steady_state_recheck_es: str | None = None
+    accumulation_caution_es: str | None = None
+    agility_note_es: str | None = None
+    source_citation_es: str = "FDA SPL §12.3 · EMA EPAR §5.2"
+
+
 class ClinicalRiskProfileDelta(BaseModel):
     """Explicit 4-dimension clinical benefit breakdown replacing opaque '-% riesgo' (No-SaMD · 0% PHI)."""
 
@@ -2514,6 +2526,7 @@ class SimulatedReplacementOption(BaseModel):
     minimax_regret_band: MinimaxRegretBand = "standard_viable"
     lens_advantage_tags_es: list[str] = Field(default_factory=list)
     mechanistic_footprint_es: str = ""
+    transition_pk_protocol: TransitionPkProtocol | None = None
 
 
 class AlertDrugOptimizationGroup(BaseModel):
@@ -2595,6 +2608,7 @@ class GraphResolutionStep(BaseModel):
     evidence_pyramid_rank: Literal[1, 2, 3, 4] = 2
     evidence_pyramid_label_es: str = ""
     is_bap_recommended: bool = False
+    transition_pk_protocol: TransitionPkProtocol | None = None
 
 
 class GraphOptimizationPath(BaseModel):
@@ -2686,6 +2700,7 @@ class ProblemResolutionOption(BaseModel):
     minimax_regret_band: MinimaxRegretBand = "standard_viable"
     lens_advantage_tags_es: list[str] = Field(default_factory=list)
     mechanistic_footprint_es: str = ""
+    transition_pk_protocol: TransitionPkProtocol | None = None
 
 
 class MusConstraintItem(BaseModel):

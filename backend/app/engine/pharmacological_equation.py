@@ -228,9 +228,18 @@ def compute_coupled_exposures(
             cl_tot = (f_r * cl_ren_rel + f_h * cl_hep_rel) / denom_sum
         cl_tot = max(0.15, cl_tot)
 
-        free_frac_boost = 1.28 if (has_hypoalb and t.f_b >= 0.85) else 1.0
-        if free_frac_boost > 1.05:
-            drivers.append("mayor fracción libre en hipoalbuminemia")
+        # Physiological Rowland-Tozer hypoalbuminemia refinement (v2.51.0):
+        # - Low hepatic extraction (E_H < 0.35, e.g. phenytoin/valproate/warfarin): steady-state unbound C_u,ss
+        #   depends mainly on CL_int, while TOTAL measured levels drop artificially (primary hazard: TDM overdose!).
+        # - High hepatic extraction (E_H >= 0.35, e.g. fentanyl/propranolol/midazolam): true unbound exposure rises.
+        free_frac_boost = 1.0
+        if has_hypoalb and t.f_b >= 0.85:
+            if t.e_h >= 0.35:
+                free_frac_boost = 1.32
+                drivers.append("mayor exposición libre en hipoalbuminemia (alta extracción hepática E_H)")
+            else:
+                free_frac_boost = 1.18
+                drivers.append("hipoalbuminemia en baja E_H: interpretar fracción libre (nivel total subestima activo)")
 
         exposure_ratio = round((rho_abs * prodrug_scale * free_frac_boost) / cl_tot, 2)
         exposure_ratio = max(0.20, min(5.0, exposure_ratio))

@@ -475,6 +475,16 @@ export interface AdrTolerabilityClusterProfile {
   regulatory_flags_es: string[];
 }
 
+export interface TransitionPkProtocol {
+  headline_es: string;
+  washout_window_es?: string | null;
+  washout_driver_label_es?: string | null;
+  steady_state_recheck_es?: string | null;
+  accumulation_caution_es?: string | null;
+  agility_note_es?: string | null;
+  source_citation_es?: string;
+}
+
 export interface ClinicalRiskProfileDelta {
   primary_benefit_axis: PrimaryRiskBenefitAxis;
   headline_es: string;
@@ -2502,6 +2512,7 @@ export interface SimulatedReplacementOption {
   minimax_regret_band?: MinimaxRegretBand;
   lens_advantage_tags_es?: string[];
   mechanistic_footprint_es?: string;
+  transition_pk_protocol?: TransitionPkProtocol | null;
 }
 
 export interface AlertDrugOptimizationGroup {
@@ -2583,6 +2594,7 @@ export interface GraphResolutionStep {
   evidence_pyramid_rank?: 1 | 2 | 3 | 4;
   evidence_pyramid_label_es?: string;
   is_bap_recommended?: boolean;
+  transition_pk_protocol?: TransitionPkProtocol | null;
 }
 
 export interface GraphOptimizationPath {
@@ -2751,6 +2763,7 @@ export interface ProblemResolutionOption {
   minimax_regret_band?: MinimaxRegretBand;
   lens_advantage_tags_es?: string[];
   mechanistic_footprint_es?: string;
+  transition_pk_protocol?: TransitionPkProtocol | null;
 }
 
 export interface ConflictProblemItem {

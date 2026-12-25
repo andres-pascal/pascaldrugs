@@ -33,6 +33,7 @@ import {
   DecisionGeometryBadge,
   GraphOptimizerTutorialModal,
   RiskProfileDeltaStrip,
+  TransitionPkProtocolBadge,
   ViableUniverseDrawer,
 } from "@/components/GraphEvidencePyramidGuide";
 import {
@@ -3519,6 +3520,8 @@ export function RegimenOptimizerModal({
                                         </div>
                                       )}
 
+                                      <TransitionPkProtocolBadge protocol={opt.transition_pk_protocol} compact />
+
                                       {opt.organ_shift_status !== "none" && opt.organ_shift_warnings_es.length > 0 && (
                                         <div
                                           className={`space-y-1 rounded-lg px-2 py-1 text-[10.5px] font-bold ring-1 ${
@@ -4145,6 +4148,7 @@ export function RegimenOptimizerModal({
                                         <strong>PGx:</strong> {opt.pgx_basis_es}
                                       </p>
                                     )}
+                                    <TransitionPkProtocolBadge protocol={opt.transition_pk_protocol} compact />
                                     {opt.organ_shift_warnings_es && opt.organ_shift_warnings_es.length > 0 && (
                                       <div className="space-y-0.5 rounded-lg bg-amber-50 px-2 py-1 text-[10.5px] font-bold text-amber-950 ring-1 ring-amber-300">
                                         {opt.organ_shift_warnings_es.map((w, wi) => (
@@ -4357,6 +4361,11 @@ export function RegimenOptimizerModal({
                           {st.monitoring_thresholds_es && st.monitoring_thresholds_es.length > 0 && (
                             <div className="mt-0.5 text-[10px] font-semibold text-teal-900">
                               Umbrales: {st.monitoring_thresholds_es.join(" · ")}
+                            </div>
+                          )}
+                          {st.transition_pk_protocol && (
+                            <div className="mt-1">
+                              <TransitionPkProtocolBadge protocol={st.transition_pk_protocol} compact />
                             </div>
                           )}
                         </div>

@@ -309,6 +309,8 @@ def _infer_atc_therapeutic_pillars(inn: str, atc: str, atc4: str) -> list[str]:
         out.append("ms_dmt")
     elif atc4.startswith("M01A"):
         out.extend(["analgesia_antiinflammatory", "analgesia_acute"])
+    elif atc4 == "M02AA":
+        out.extend(["analgesia_topical", "analgesia_acute"])
     elif atc4 == "M04AA" or inn in ("probenecid", "benzbromarone", "lesinurad"):
         out.append("urate_lowering_gout")
     elif atc4 == "M04AC" or inn == "colchicine":

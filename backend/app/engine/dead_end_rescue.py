@@ -22,6 +22,8 @@ from typing import Any, Callable
 
 from app.data.condition_catalog import check_hard_disease_contraindication
 from app.data.country_health_systems import get_country_formulary_short
+from app.data.ddi_class_rules import find_class_product_ddi
+from app.data.ddi_curated import CURATED_DDI_MAP
 from app.data.drugs_es import DRUG_BY_INN_EN
 from app.data.guideline_rescue_ladder import (
     GuidelineRescueLadder,
@@ -456,7 +458,21 @@ def run_dead_end_rescue(
                 )
                 if is_hard_blocked:
                     continue
-                reference_inns_for_profile.append(cand_inn)
+                # Never advertise a molecule as an E3 "MBE reference" if it triggers the exact same major/critical DDI!
+                cand_clashes_major = False
+                for partner_inn in active_inns:
+                    if partner_inn == primary_profile_drug.inn_en:
+                        continue
+                    cur_ddi = CURATED_DDI_MAP.get(tuple(sorted([cand_inn, partner_inn])))
+                    if cur_ddi is not None and cur_ddi.severity == "major" and not cur_ddi.spacing_solvable:
+                        cand_clashes_major = True
+                        break
+                    cls_ddi = find_class_product_ddi(cand_inn, partner_inn)
+                    if cls_ddi is not None and cls_ddi[0].severity == "major" and not cls_ddi[0].spacing_solvable:
+                        cand_clashes_major = True
+                        break
+                if not cand_clashes_major:
+                    reference_inns_for_profile.append(cand_inn)
                 if cand_inn in excluded_candidate_inns or cand_inn in active_inns:
                     continue
                 cand_es = DRUG_BY_INN_EN[cand_inn].inn_es.split(" (")[0] if cand_inn in DRUG_BY_INN_EN else cand_inn

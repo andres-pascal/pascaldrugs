@@ -44,6 +44,7 @@ from app.data.drugs_es import DRUG_BY_INN_EN, DrugEntry, find_local_combo, find_
 from app.data.guideline_rescue_ladder import RescueLadderStepSpec
 from app.data.guideline_treatment_lines import DRUG_GUIDELINE_ROLES_MULTI
 from app.data.guidelines_catalog import GUIDELINE_BY_ID
+from app.data.hospital_safety_catalog import SYSTEMIC_NSAIDS
 from app.data.hospital_stratum_adjustments import (
     ENTERAL_TUBE_ALTERNATIVES_MAP,
     STRATUM_RULES_BY_INN,
@@ -289,17 +290,23 @@ CROSS_MECHANISM_FUNCTION_GROUPS: dict[str, tuple[str, tuple[str, ...]]] = {
     ),
     "analgesia_antiinflammatory": (
         "Analgesia / control del dolor e inflamación",
-        (
-            "ibuprofen",
-            "naproxen",
-            "diclofenac",
-            "ketorolac",
-            "meloxicam",
-            "celecoxib",
-            "etoricoxib",
-            "dexketoprofen",
-            "acetaminophen",
-            "metamizole",
+        tuple(
+            dict.fromkeys(
+                (
+                    "ibuprofen",
+                    "naproxen",
+                    "diclofenac",
+                    "ketorolac",
+                    "meloxicam",
+                    "celecoxib",
+                    "etoricoxib",
+                    "dexketoprofen",
+                    "acetaminophen",
+                    "metamizole",
+                    "diclofenac topical",
+                    *sorted(SYSTEMIC_NSAIDS),
+                )
+            )
         ),
     ),
     "opioid_analgesia": (
@@ -1257,6 +1264,8 @@ def _infer_active_disease_codes(
         _add_if_missing("psychosis_mood")
     if inns & {"vancomycin", "piperacillin/tazobactam", "meropenem", "cefepime", "ceftriaxone", "linezolid", "ciprofloxacin", "levofloxacin", "clarithromycin", "azithromycin", "amoxicillin", "doxycycline"}:
         _add_if_missing("infection_acute")
+    if inns & SYSTEMIC_NSAIDS:
+        _add_if_missing("pain_inflammation")
     if (inns & _ALL_PPI_AND_PCAB_INNS) and not ({"h_pylori", "gerd_ulcer", "gastroprotection"} & set(codes)):
         _add_if_missing("gastroprotection")
 
@@ -2498,15 +2507,18 @@ def _gather_candidate_substitutes(
         _, members = CROSS_MECHANISM_FUNCTION_GROUPS[gid]
         for m in members:
             _add(m)
-    # Cross-class antihypertensive fallback for RAAS blockers ONLY into DHP-CCBs / thiazides, NEVER in HFrEF!
-    if (
-        "raas_blockers" in group_ids
-        and _is_raas_contraindicated_by_state(profile)
-        and "hfref_four_pillars" not in cond_ids
-    ):
-        for fallback_gid in ("ccb_dhp", "thiazide_diuretics"):
-            _, fb_members = CROSS_MECHANISM_FUNCTION_GROUPS[fallback_gid]
-            for m in fb_members:
+    # Cross-class antihypertensive fallback for RAAS blockers into DHP-CCBs / thiazides when state-contraindicated,
+    # OR strictly into DHP-CCBs (`amlodipine`/`lercanidipine`/`nifedipine`, NOT thiazides!) when an active systemic
+    # NSAID causes hemodynamic/renal antagonism (ALWAYS blocked in `hfref_four_pillars`!).
+    if "raas_blockers" in group_ids and "hfref_four_pillars" not in cond_ids:
+        if _is_raas_contraindicated_by_state(profile):
+            for fallback_gid in ("ccb_dhp", "thiazide_diuretics"):
+                _, fb_members = CROSS_MECHANISM_FUNCTION_GROUPS[fallback_gid]
+                for m in fb_members:
+                    _add(m)
+        elif bool(active_inns & SYSTEMIC_NSAIDS):
+            _, ccb_members = CROSS_MECHANISM_FUNCTION_GROUPS["ccb_dhp"]
+            for m in ccb_members:
                 _add(m)
 
     # 2b. Harvest curated DDI structured alternatives & MBE exploratory alternatives under strict OR equivalence!
@@ -3734,7 +3746,15 @@ def _simulate_drug_options(
             elif strong_count == 0 or tier_anchor == "protected_anchor" or not any(o.suitability_tier in ("optimal", "good_with_monitoring") for o in combined):
                 combined.append(fb)
 
-    if bad_swaps and len(combined) < 5:
+    if (
+        bad_swaps
+        and len(combined) < 5
+        and strong_count == 0
+        and (
+            not any(o.action_type == "monitor_keep" for o in combined)
+            or bad_swaps[0].alerts_after.total_risk_score < baseline_sim.counts.total_risk_score
+        )
+    ):
         combined.append(bad_swaps[0])
 
     if trace_ledger is not None and bad_swaps:

@@ -113,7 +113,9 @@ interface ActionPlanBuilderProps {
     batchMutations?: PlanBatchRegimenMutation[];
     nextPlan: AgreedActionPlan;
     sourceLabel: string;
+    appliedBundle?: FullResolutionBundle;
   }) => void;
+  onGraphBundleApplied?: (bundle: FullResolutionBundle, sourceLabel: string) => void;
   scheduleConfig?: PrintableScheduleConfig | null;
   returnShareUrl: string;
   onPrintAgreedPlan: () => void;
@@ -204,6 +206,7 @@ export function ActionPlanBuilder({
   extraPosologyRefs: externalExtraRefs,
   onAddExtraPosologyRef,
   onApplyPlanSwapToAnalysis,
+  onGraphBundleApplied,
   scheduleConfig,
   returnShareUrl,
   onPrintAgreedPlan,
@@ -1677,9 +1680,14 @@ export function ActionPlanBuilder({
         batchMutations: res.batchMutations,
         nextPlan: res.nextPlan,
         sourceLabel: label,
+        appliedBundle: bundle,
       });
     } else {
       onChangePlan(res.nextPlan);
+      const label =
+        customSourceLabel ||
+        `Resolución Integral (${bundle.total_problems_count - bundle.problems_unresolved_count}/${bundle.total_problems_count} problemas · ${bundle.minimal_steps_count} ajuste${bundle.minimal_steps_count === 1 ? "" : "s"})`;
+      onGraphBundleApplied?.(bundle, label);
       if (res.refsToFetch.length > 0) {
         fetchAndBackfillPosologyRefsBatch(res.refsToFetch);
       }

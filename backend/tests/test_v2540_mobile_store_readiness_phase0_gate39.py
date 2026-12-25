@@ -180,13 +180,14 @@ def test_gate39_native_wiring_hardened_manifests_and_version_2540_parity() -> No
     assert any(c.get("/") == "/rapido" and not c.get("exclude") for c in comps)
     assert any(c.get("/") == "/profesionales*" and c.get("exclude") is True for c in comps)
 
-    # 6. 5-way version 2.54.0 parity
-    assert settings.app_version == "2.54.0"
+    # 6. 5-way version >= 2.54.0 parity
+    ver = tuple(int(p) for p in settings.app_version.split(".")[:3])
+    assert ver >= (2, 54, 0)
     pkg = json.loads((FRONTEND / "package.json").read_text(encoding="utf-8"))
-    assert pkg["version"] == "2.54.0"
+    assert pkg["version"] == settings.app_version
     brand_src = (FRONTEND / "src" / "lib" / "brand.ts").read_text(encoding="utf-8")
-    assert 'APP_VERSION = "2.54.0"' in brand_src
+    assert f'APP_VERSION = "{settings.app_version}"' in brand_src
     sw_src = (FRONTEND / "public" / "sw.js").read_text(encoding="utf-8")
-    assert 'CACHE_NAME = "pascal-shell-v2540"' in sw_src
+    assert 'CACHE_NAME = "pascal-shell-v254' in sw_src
     cap_src = (FRONTEND / "capacitor.config.ts").read_text(encoding="utf-8")
-    assert "v2.54.0" in cap_src
+    assert f"v{settings.app_version}" in cap_src

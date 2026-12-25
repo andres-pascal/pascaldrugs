@@ -166,6 +166,7 @@ import type {
   CustomClinicalProtocol,
   DrugPosologyReference,
   ExternalConditionAlternativeLineInput,
+  FullResolutionBundle,
   HospitalSafetyFinding,
   IndicationOption,
   LocalFamilyProfile,
@@ -194,6 +195,7 @@ import { AgreedPlanBanner } from "@/components/AgreedPlanBanner";
 import { BeforeFirstDoseCard } from "@/components/BeforeFirstDoseCard";
 import { CareContextForm } from "@/components/CareContextForm";
 import { ClinicalBriefCard } from "@/components/ClinicalBriefCard";
+import { GraphResolutionSummaryCard } from "@/components/GraphResolutionSummaryCard";
 import { MobileDirectionalNav } from "@/components/MobileDirectionalNav";
 import { DrugSearchInput } from "@/components/DrugSearchInput";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
@@ -444,6 +446,7 @@ export default function HomePage() {
     batchSummary?: string | null;
     ranImmediately: boolean;
     sourceLabel?: string;
+    appliedBundle?: FullResolutionBundle | null;
     returnModule?: "summary" | "guidelines";
     prevAgreedPlan?: AgreedActionPlan | null;
     prevMedications: string[];
@@ -454,6 +457,11 @@ export default function HomePage() {
     prevDoses: Record<string, string>;
     prevPrescribers: Record<string, string>;
     prevConfirmedFormulations?: Record<string, "mycophenolate_ec_mps">;
+  } | null>(null);
+  const [appliedPlanOnlyBundle, setAppliedPlanOnlyBundle] = useState<{
+    bundle: FullResolutionBundle;
+    baselineMedications: string[];
+    sourceLabel: string;
   } | null>(null);
   const [profile, setProfile] = useState<PatientProfileInput>(DEFAULT_PROFILE);
   const [careContext, setCareContext] = useState<CareContextInput>(DEFAULT_CARE_CONTEXT);
@@ -2137,6 +2145,7 @@ export default function HomePage() {
       replaceMedication?: string | null;
       batchMutations?: PlanBatchRegimenMutation[];
       sourceLabel?: string;
+      appliedBundle?: FullResolutionBundle | null;
       prevAgreedPlanSnapshot?: AgreedActionPlan | null;
       returnModule?: "summary" | "guidelines";
     },
@@ -2423,12 +2432,14 @@ export default function HomePage() {
     setDoses(nextDoses);
     setPrescribers(nextPrescribers);
     setConfirmedFormulations(nextFormulations);
+    setAppliedPlanOnlyBundle(null);
     setLastExploratoryIntegration({
       added: actuallyAdded.length > 0 ? actuallyAdded : cleanedList,
       replaced: replaceClean,
       batchSummary: batchParts.length > 0 ? batchParts.join(" · ") : null,
       ranImmediately: options.runImmediately,
       sourceLabel: options.sourceLabel || "Modo Explorativo",
+      appliedBundle: options.appliedBundle ?? null,
       ...snapshot,
     });
 
@@ -4341,50 +4352,72 @@ export default function HomePage() {
           {/* Role-Adaptive Modular Results Workspace (5 Clear Modules — Zero Endless Scroll!) */}
           <div ref={resultsRef} id="pascal-results" className="scroll-mt-28" aria-live="polite">
             {lastExploratoryIntegration && lastExploratoryIntegration.ranImmediately && (
-              <div
-                role="status"
-                className="no-print mb-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-teal-300 bg-teal-50 px-4 py-2.5 text-xs text-teal-950 shadow-2xs"
-              >
-                <span className="flex items-center gap-1.5 font-semibold">
-                  <Sparkles className="h-3.5 w-3.5 shrink-0 text-teal-700" aria-hidden="true" />
-                  <span>
-                    <strong>
-                      {lastExploratoryIntegration.sourceLabel || "Modo Explorativo"} integrado y re-analizado:
-                    </strong>{" "}
-                    {lastExploratoryIntegration.batchSummary ? (
-                      <>
-                        se aplicaron en conjunto: <strong>{lastExploratoryIntegration.batchSummary}</strong>.
-                      </>
-                    ) : (
-                      <>
-                        se{" "}
-                        {lastExploratoryIntegration.replaced
-                          ? `reemplazó ${lastExploratoryIntegration.replaced} por `
-                          : "integró "}
-                        <strong>{lastExploratoryIntegration.added.join(", ")}</strong> en tu búsqueda y en este informe.
-                      </>
-                    )}
+              lastExploratoryIntegration.appliedBundle ? (
+                <GraphResolutionSummaryCard
+                  bundle={lastExploratoryIntegration.appliedBundle}
+                  baselineMedications={lastExploratoryIntegration.prevMedications}
+                  mode="applied"
+                  reanalyzed
+                  sourceLabel={lastExploratoryIntegration.sourceLabel}
+                  onUndo={handleUndoExploratoryIntegration}
+                  onDismiss={() => setLastExploratoryIntegration(null)}
+                />
+              ) : (
+                <div
+                  role="status"
+                  className="no-print mb-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-teal-300 bg-teal-50 px-4 py-2.5 text-xs text-teal-950 shadow-2xs"
+                >
+                  <span className="flex items-center gap-1.5 font-semibold">
+                    <Sparkles className="h-3.5 w-3.5 shrink-0 text-teal-700" aria-hidden="true" />
+                    <span>
+                      <strong>
+                        {lastExploratoryIntegration.sourceLabel || "Modo Explorativo"} integrado y re-analizado:
+                      </strong>{" "}
+                      {lastExploratoryIntegration.batchSummary ? (
+                        <>
+                          se aplicaron en conjunto: <strong>{lastExploratoryIntegration.batchSummary}</strong>.
+                        </>
+                      ) : (
+                        <>
+                          se{" "}
+                          {lastExploratoryIntegration.replaced
+                            ? `reemplazó ${lastExploratoryIntegration.replaced} por `
+                            : "integró "}
+                          <strong>{lastExploratoryIntegration.added.join(", ")}</strong> en tu búsqueda y en este informe.
+                        </>
+                      )}
+                    </span>
                   </span>
-                </span>
-                <div className="flex items-center gap-1.5">
-                  <button
-                    type="button"
-                    onClick={handleUndoExploratoryIntegration}
-                    className="inline-flex items-center gap-1 rounded-lg bg-white px-2.5 py-1 text-[11px] font-bold text-teal-950 ring-1 ring-teal-300 hover:bg-teal-100"
-                  >
-                    <RotateCcw className="h-3 w-3" aria-hidden="true" />
-                    Deshacer y volver al esquema anterior
-                  </button>
-                  <button
-                    type="button"
-                    aria-label="Cerrar aviso"
-                    onClick={() => setLastExploratoryIntegration(null)}
-                    className="rounded-lg p-1 text-teal-700 hover:bg-teal-100"
-                  >
-                    <X className="h-3.5 w-3.5" aria-hidden="true" />
-                  </button>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={handleUndoExploratoryIntegration}
+                      className="inline-flex items-center gap-1 rounded-lg bg-white px-2.5 py-1 text-[11px] font-bold text-teal-950 ring-1 ring-teal-300 hover:bg-teal-100"
+                    >
+                      <RotateCcw className="h-3 w-3" aria-hidden="true" />
+                      Deshacer y volver al esquema anterior
+                    </button>
+                    <button
+                      type="button"
+                      aria-label="Cerrar aviso"
+                      onClick={() => setLastExploratoryIntegration(null)}
+                      className="rounded-lg p-1 text-teal-700 hover:bg-teal-100"
+                    >
+                      <X className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                  </div>
                 </div>
-              </div>
+              )
+            )}
+            {appliedPlanOnlyBundle && !(lastExploratoryIntegration && lastExploratoryIntegration.ranImmediately && lastExploratoryIntegration.appliedBundle) && (
+              <GraphResolutionSummaryCard
+                bundle={appliedPlanOnlyBundle.bundle}
+                baselineMedications={appliedPlanOnlyBundle.baselineMedications}
+                mode="applied"
+                reanalyzed={false}
+                sourceLabel={appliedPlanOnlyBundle.sourceLabel}
+                onDismiss={() => setAppliedPlanOnlyBundle(null)}
+              />
             )}
             {result && (() => {
               const isPediatric = result.profile_echo.age_band === "0-17";
@@ -4784,6 +4817,7 @@ export default function HomePage() {
                                 batchMutations,
                                 nextPlan,
                                 sourceLabel,
+                                appliedBundle,
                               }) => {
                                 const prevPlanSnap = agreedPlan;
                                 setAgreedPlan(nextPlan);
@@ -4794,10 +4828,18 @@ export default function HomePage() {
                                     replaceMedication: replaceDrugName,
                                     batchMutations,
                                     sourceLabel,
+                                    appliedBundle: appliedBundle ?? null,
                                     prevAgreedPlanSnapshot: prevPlanSnap,
                                     returnModule: "summary",
                                   },
                                 );
+                              }}
+                              onGraphBundleApplied={(bundle, sourceLabel) => {
+                                setAppliedPlanOnlyBundle({
+                                  bundle,
+                                  baselineMedications: [...medications],
+                                  sourceLabel,
+                                });
                               }}
                               scheduleConfig={effectiveScheduleConfig}
                               returnShareUrl={caregiverShareUrl}

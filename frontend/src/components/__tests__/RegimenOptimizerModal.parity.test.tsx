@@ -345,9 +345,11 @@ describe("Gate 14 — RegimenOptimizerModal UI Parity & Safety Contracts (v2.33.
     expect(html).toContain("Cambiar a SZC o protocolo de monitoreo seriado");
     expect(html).toContain("KDIGO 2024 &amp; ESC Heart Failure 2023");
 
-    // 7. Step 3 consolidated preview (Active Priority vs Passive Surveillance)
-    expect(html).toContain("Cambios activos prioritarios (1)");
-    expect(html).toContain("Ver vigilancia pasiva y umbrales (1)");
+    // 7. Step 3 unified consolidated Before->After + Evidence Level preview (v2.54.1)
+    expect(html).toContain("Cambios aplicados / propuestos · Antes → Después (1)");
+    expect(html).toContain("Sin cambiar principio activo / vigilancia (1)");
+    expect(html).toContain("Nivel II");
+    expect(html).toContain("Nivel IV");
   });
 
   it("renders mandatory red pathology abandonment alert + checkbox and disables Apply buttons when pathology_coverage_preserved is false", () => {

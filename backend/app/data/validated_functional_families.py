@@ -26,6 +26,7 @@ from functools import lru_cache
 
 from app.data.condition_catalog import check_hard_disease_contraindication
 from app.data.drugs_es import DRUG_BY_INN_EN
+from app.data.hospital_safety_catalog import SYSTEMIC_NSAIDS
 from app.data.mechanistic_tensor import SAFE_HOMOGENEOUS_ATC4, infer_mechanistic_tensor
 from app.schemas import ClinicalConditionCode
 
@@ -390,15 +391,22 @@ VALIDATED_FUNCTIONAL_FAMILIES: tuple[ValidatedFunctionalFamily, ...] = (
     ValidatedFunctionalFamily(
         family_id="fam:analgesic_non_nsaid",
         label_es="Analgésico no AINE (sin nefrotoxicidad COX ni sangrado GI)",
-        mechanism_summary_es="Analgesia central sin inhibición plaquetaria ni prostaglandínica renal (tope hepático).",
-        members=frozenset({"acetaminophen"}),
+        mechanism_summary_es="Analgesia central sin inhibición plaquetaria ni prostaglandínica renal (respetar tope hepático/vigilancia hematológica según molécula).",
+        members=frozenset({"acetaminophen", "metamizole"}),
         primary_clinical_domain_es="Dolor",
     ),
     ValidatedFunctionalFamily(
+        family_id="fam:nsaid_topical",
+        label_es="AINE tópico de absorción sistémica mínima (dolor musculoesquelético localizado)",
+        mechanism_summary_es="Inhibición COX localizada tópica con exposición sistémica muy baja (guías ACR/OARSI/NICE en pacientes con riesgo GI, CV o renal).",
+        members=frozenset({"diclofenac topical"}),
+        primary_clinical_domain_es="Dolor / Reumatología",
+    ),
+    ValidatedFunctionalFamily(
         family_id="fam:nsaid_cox",
-        label_es="Antiinflamatorios no esteroideos (AINEs inhibidores COX)",
-        mechanism_summary_es="Inhibición COX-1/COX-2 (riesgo GI, renal y retención hidrosalina).",
-        members=frozenset({"ibuprofen", "naproxen", "celecoxib", "meloxicam", "diclofenac", "etoricoxib"}),
+        label_es="Antiinflamatorios no esteroideos (AINEs sistémicos inhibidores COX)",
+        mechanism_summary_es="Inhibición COX-1/COX-2 sistémica (riesgo GI, sangrado antihemostático, renal y retención hidrosalina).",
+        members=SYSTEMIC_NSAIDS,
         primary_clinical_domain_es="Dolor / Reumatología",
     ),
     ValidatedFunctionalFamily(
@@ -895,14 +903,14 @@ ALLOWED_CROSS_FAMILY_BRIDGES: tuple[AllowedCrossFamilyBridge, ...] = (
         from_family_id="fam:raas_arb",
         to_family_id="fam:ccb_dhp",
         tau_base=0.70,
-        rationale_es="Control de presión arterial neutro en potasio sérico cuando SRAA está bloqueado por hiperkalemia.",
+        rationale_es="Control antihipertensivo de 1.ª línea neutro en potasio sérico y libre de antagonismo hemodinámico por AINE (evitar retirar SRAA en IC-FEr; valorar nefroprotección en DM2).",
         forbidden_conditions=frozenset({"hfref_four_pillars"}),
     ),
     AllowedCrossFamilyBridge(
         from_family_id="fam:raas_acei",
         to_family_id="fam:ccb_dhp",
         tau_base=0.70,
-        rationale_es="Control de presión arterial neutro en potasio sérico cuando SRAA está bloqueado por hiperkalemia.",
+        rationale_es="Control antihipertensivo de 1.ª línea neutro en potasio sérico y libre de antagonismo hemodinámico por AINE (evitar retirar SRAA en IC-FEr; valorar nefroprotección en DM2).",
         forbidden_conditions=frozenset({"hfref_four_pillars"}),
     ),
     AllowedCrossFamilyBridge(
@@ -1040,6 +1048,12 @@ ALLOWED_CROSS_FAMILY_BRIDGES: tuple[AllowedCrossFamilyBridge, ...] = (
         to_family_id="fam:analgesic_non_nsaid",
         tau_base=0.68,
         rationale_es="Analgesia libre de nefrotoxicidad prostaglandínica y sangrado digestivo por AINE.",
+    ),
+    AllowedCrossFamilyBridge(
+        from_family_id="fam:nsaid_cox",
+        to_family_id="fam:nsaid_topical",
+        tau_base=0.72,
+        rationale_es="AINE tópico para dolor musculoesquelético localizado con absorción sistémica mínima (guías ACR/OARSI/NICE en riesgo hemorrágico, GI o renal).",
     ),
     # Infectious disease bridges
     AllowedCrossFamilyBridge(

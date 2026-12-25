@@ -36,6 +36,7 @@ import {
   TransitionPkProtocolBadge,
   ViableUniverseDrawer,
 } from "@/components/GraphEvidencePyramidGuide";
+import { GraphResolutionSummaryCard } from "@/components/GraphResolutionSummaryCard";
 import {
   hasSeenGraphTutorial,
   markGraphTutorialSeen,
@@ -1406,10 +1407,9 @@ export function RegimenOptimizerModal({
   const [problemFilter, setProblemFilter] = useState<"direct_action" | "critical" | "auto_cascade" | "monitored" | "all">("direct_action");
   const [cascadeDrawerOpen, setCascadeDrawerOpen] = useState(false);
   const [abandonmentAcknowledged, setAbandonmentAcknowledged] = useState(false);
-  const [step3PreviewOpen, setStep3PreviewOpen] = useState(() =>
+  const [step3PreviewOpen] = useState(() =>
     typeof window === "undefined" ? true : window.innerWidth >= 768,
   );
-  const [step3PassiveExpanded, setStep3PassiveExpanded] = useState(false);
   const [bapPyramidDrawerOpen, setBapPyramidDrawerOpen] = useState(false);
   const [adrClustersDrawerOpen, setAdrClustersDrawerOpen] = useState(false);
   const [activeLensId, setActiveLensId] = useState<ClinicalLensId>("bap_mbe_balanced");
@@ -1878,15 +1878,6 @@ export function RegimenOptimizerModal({
     hasBlockingClash ||
     Boolean(verifyErrorMsg) ||
     (hasPathologyAbandonment && !abandonmentAcknowledged);
-
-  const activeBundleSteps = useMemo(
-    () => (verifiedBundle?.steps || []).filter((s) => s.action_type !== "monitor_keep"),
-    [verifiedBundle?.steps],
-  );
-  const passiveMonitorSteps = useMemo(
-    () => (verifiedBundle?.steps || []).filter((s) => s.action_type === "monitor_keep"),
-    [verifiedBundle?.steps],
-  );
 
   const hasReanalyzableMutations = Boolean(
     verifiedBundle?.steps?.some(
@@ -4342,121 +4333,49 @@ export function RegimenOptimizerModal({
           )}
         </div>
 
-        {/* Sticky Step 3 Action Footer + Consolidated Steps Preview (Active Priority vs Passive Surveillance) */}
+        {/* Sticky Step 3 Action Footer + Unified Before->After + Evidence Level Consolidated Preview */}
         <div className="border-t border-slate-200 bg-slate-50 px-4 py-3 sm:px-5 space-y-2.5">
           {verifiedBundle && verifiedBundle.steps.length > 0 && (
-            <div className="rounded-xl border border-indigo-200 bg-white px-3 py-2 text-[11px]">
-              <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="space-y-2">
+              <div className="flex flex-wrap items-center justify-end gap-1.5">
                 <button
                   type="button"
-                  onClick={() => setStep3PreviewOpen((v) => !v)}
-                  className="inline-flex items-center gap-1.5 font-extrabold text-indigo-950"
+                  onClick={() => setBapPyramidDrawerOpen((v) => !v)}
+                  className="rounded-md bg-indigo-50 px-2 py-0.5 text-[10px] font-extrabold text-indigo-900 ring-1 ring-indigo-300 hover:bg-indigo-100"
                 >
-                  {step3PreviewOpen ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
-                  Vista previa consolidada a aplicar ({activeBundleSteps.length} cambio(s) activo(s) · {passiveMonitorSteps.length} vigilancia(s))
+                  {bapPyramidDrawerOpen ? "Ocultar Pirámide BAP" : "▲ Pirámide BAP (Niveles I–IV)"}
                 </button>
-                <div className="flex flex-wrap items-center gap-1.5">
+                {(verifiedBundle.adr_tolerability_after || result?.adr_tolerability_before) && (
                   <button
                     type="button"
-                    onClick={() => setBapPyramidDrawerOpen((v) => !v)}
-                    className="rounded-md bg-indigo-50 px-2 py-0.5 text-[10px] font-extrabold text-indigo-900 ring-1 ring-indigo-300 hover:bg-indigo-100"
+                    onClick={() => setAdrClustersDrawerOpen((v) => !v)}
+                    className="rounded-md bg-teal-50 px-2 py-0.5 text-[10px] font-extrabold text-teal-950 ring-1 ring-teal-300 hover:bg-teal-100"
                   >
-                    {bapPyramidDrawerOpen ? "Ocultar Pirámide BAP" : "▲ Pirámide BAP (Niveles I–IV)"}
+                    {adrClustersDrawerOpen ? "Ocultar 7 Clústeres RAM" : "🛡️ 7 Clústeres RAM"}
                   </button>
-                  {(verifiedBundle.adr_tolerability_after || result?.adr_tolerability_before) && (
-                    <button
-                      type="button"
-                      onClick={() => setAdrClustersDrawerOpen((v) => !v)}
-                      className="rounded-md bg-teal-50 px-2 py-0.5 text-[10px] font-extrabold text-teal-950 ring-1 ring-teal-300 hover:bg-teal-100"
-                    >
-                      {adrClustersDrawerOpen ? "Ocultar 7 Clústeres RAM" : "🛡️ 7 Clústeres RAM"}
-                    </button>
-                  )}
-                  {passiveMonitorSteps.length > 0 && step3PreviewOpen && (
-                    <button
-                      type="button"
-                      onClick={() => setStep3PassiveExpanded((v) => !v)}
-                      className="rounded-md bg-amber-50 px-2 py-0.5 text-[10px] font-extrabold text-amber-950 ring-1 ring-amber-300 hover:bg-amber-100"
-                    >
-                      {step3PassiveExpanded
-                        ? "Ocultar vigilancia pasiva"
-                        : `Ver vigilancia pasiva y umbrales (${passiveMonitorSteps.length})`}
-                    </button>
-                  )}
-                </div>
+                )}
               </div>
 
               {bapPyramidDrawerOpen && (
-                <div className="mt-2">
-                  <BapEvidencePyramidCard
-                    compact
-                    counts={verifiedBundle.evidence_pyramid_counts}
-                    summaryEs={verifiedBundle.pyramid_shift_vs_mbe_es || verifiedBundle.bap_pyramid_summary_es}
-                  />
-                </div>
+                <BapEvidencePyramidCard
+                  compact
+                  counts={verifiedBundle.evidence_pyramid_counts}
+                  summaryEs={verifiedBundle.pyramid_shift_vs_mbe_es || verifiedBundle.bap_pyramid_summary_es}
+                />
               )}
 
               {adrClustersDrawerOpen && (
-                <div className="mt-2">
-                  <AdrTolerabilityClustersCard
-                    profile={verifiedBundle.adr_tolerability_after || result?.adr_tolerability_before}
-                  />
-                </div>
+                <AdrTolerabilityClustersCard
+                  profile={verifiedBundle.adr_tolerability_after || result?.adr_tolerability_before}
+                />
               )}
 
-              {step3PreviewOpen && (
-                <div className="mt-2 max-h-36 space-y-1.5 overflow-y-auto pr-1">
-                  {activeBundleSteps.length > 0 && (
-                    <div className="space-y-1">
-                      <div className="text-[10px] font-extrabold uppercase tracking-wide text-indigo-900">
-                        Cambios activos prioritarios ({activeBundleSteps.length})
-                      </div>
-                      {activeBundleSteps.map((st) => (
-                        <div
-                          key={`s3a:${st.option_id}`}
-                          className="rounded-lg border border-indigo-100 bg-indigo-50/45 px-2.5 py-1 text-[10.5px] text-slate-900"
-                        >
-                          <span className="font-extrabold">{st.summary_es}</span>
-                          {st.suggested_timing_note_es && (
-                            <span className="text-slate-600"> — {st.suggested_timing_note_es}</span>
-                          )}
-                          {st.monitoring_thresholds_es && st.monitoring_thresholds_es.length > 0 && (
-                            <div className="mt-0.5 text-[10px] font-semibold text-teal-900">
-                              Umbrales: {st.monitoring_thresholds_es.join(" · ")}
-                            </div>
-                          )}
-                          {st.transition_pk_protocol && (
-                            <div className="mt-1">
-                              <TransitionPkProtocolBadge protocol={st.transition_pk_protocol} compact />
-                            </div>
-                          )}
-                        </div>
-                      ))}
-                    </div>
-                  )}
-
-                  {passiveMonitorSteps.length > 0 && step3PassiveExpanded && (
-                    <div className="space-y-1 border-t border-slate-100 pt-1.5">
-                      <div className="text-[10px] font-extrabold uppercase tracking-wide text-amber-900">
-                        Vigilancia pasiva con umbrales ({passiveMonitorSteps.length})
-                      </div>
-                      {passiveMonitorSteps.map((st) => (
-                        <div
-                          key={`s3p:${st.option_id}`}
-                          className="rounded-lg border border-amber-200 bg-amber-50/45 px-2.5 py-1 text-[10.5px] text-slate-900"
-                        >
-                          <span className="font-bold">{st.summary_es}</span>
-                          {st.monitoring_thresholds_es && st.monitoring_thresholds_es.length > 0 && (
-                            <div className="mt-0.5 text-[10px] font-semibold text-amber-950">
-                              Umbrales: {st.monitoring_thresholds_es.join(" · ")}
-                            </div>
-                          )}
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              )}
+              <GraphResolutionSummaryCard
+                bundle={verifiedBundle}
+                baselineMedications={data.drugs.map((ds) => ds.drug.inn_es.split(" (")[0].trim())}
+                mode="preview"
+                defaultExpanded={step3PreviewOpen}
+              />
             </div>
           )}
 

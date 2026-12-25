@@ -323,6 +323,12 @@ class KnownGenotypeInput(BaseModel):
 
 ConfirmedFormulationCode = Literal["mycophenolate_ec_mps"]
 EpistemicLayerCode = Literal["E1_DIRECT", "E2_MECHANISTIC", "E3_EXPLORATORY"]
+EvidencePyramidLevel = Literal[
+    "nivel_1_mbe_direct",
+    "nivel_2_protocol_pgx",
+    "nivel_3_mechanistic_bridge",
+    "nivel_4_exploratory_anchor",
+]
 ClinicalConditionCode = Literal[
     # 20 P0 Core Clinical Conditions (Ola 1 · v2.34.0)
     "mechanical_heart_valve",
@@ -2421,6 +2427,13 @@ class SimulatedReplacementOption(BaseModel):
     suggested_timing_note_es: str | None = None
     monitoring_labs_es: list[str] = Field(default_factory=list)
     official_sources_es: str = ""
+    evidence_pyramid_level: EvidencePyramidLevel = "nivel_2_protocol_pgx"
+    evidence_pyramid_rank: Literal[1, 2, 3, 4] = 2
+    evidence_pyramid_label_es: str = ""
+    bap_evidence_weight_label_es: str = ""
+    bap_viability_band_es: str = ""
+    is_bap_recommended: bool = False
+    bap_rationale_es: str = ""
 
 
 class AlertDrugOptimizationGroup(BaseModel):
@@ -2496,6 +2509,10 @@ class GraphResolutionStep(BaseModel):
     monitoring_thresholds_es: list[str] = Field(default_factory=list)
     organ_shift_status: OrganShiftStatus = "none"
     organ_shift_warnings_es: list[str] = Field(default_factory=list)
+    evidence_pyramid_level: EvidencePyramidLevel = "nivel_2_protocol_pgx"
+    evidence_pyramid_rank: Literal[1, 2, 3, 4] = 2
+    evidence_pyramid_label_es: str = ""
+    is_bap_recommended: bool = False
 
 
 class GraphOptimizationPath(BaseModel):
@@ -2573,6 +2590,13 @@ class ProblemResolutionOption(BaseModel):
     pathology_coverage_warning_es: str | None = None
     confidence_level: ConfidenceTierLevel = "level_1_guideline_mbe"
     local_availability_level: LocalAvailabilityLevelCode | None = None
+    evidence_pyramid_level: EvidencePyramidLevel = "nivel_2_protocol_pgx"
+    evidence_pyramid_rank: Literal[1, 2, 3, 4] = 2
+    evidence_pyramid_label_es: str = ""
+    bap_evidence_weight_label_es: str = ""
+    bap_viability_band_es: str = ""
+    is_bap_recommended: bool = False
+    bap_rationale_es: str = ""
 
 
 class MusConstraintItem(BaseModel):
@@ -2793,6 +2817,8 @@ class FullResolutionBundle(BaseModel):
     resulting_regimen_display_es: list[str] = Field(default_factory=list)
     pathology_coverage_preserved: bool = True
     abandoned_pathology_warnings_es: list[str] = Field(default_factory=list)
+    evidence_pyramid_counts: dict[str, int] = Field(default_factory=dict)
+    bap_pyramid_summary_es: str = ""
 
 
 class DisambiguationChoiceChip(BaseModel):

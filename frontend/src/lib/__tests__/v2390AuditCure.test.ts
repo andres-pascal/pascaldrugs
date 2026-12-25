@@ -710,10 +710,13 @@ describe("v2.39.0 Forensic Audit Cure — Frontend P0 & P1 Regression Guards", (
     expect(extractPascalKeyFromHash(`#pascal_key=${encodeURIComponent(fakeKey)}`)).toBe(fakeKey);
     expect(extractPascalKeyFromHash("#case=abc123")).toBeNull();
 
-    // 3. Ethical PLG optimizer soft quota: presets & <=4-drug simple outpatient cases NEVER burn quota
-    expect(FREE_ANON_OPTIMIZER_RUNS).toBe(3);
+    // 3. Ethical PLG optimizer soft quota: presets, Hospitalario sessions & <=4-drug simple outpatient cases NEVER burn quota
+    expect(FREE_ANON_OPTIMIZER_RUNS).toBe(10);
     expect(
       isExemptFromOptimizerQuota({ medCount: 10, majorConflictCount: 4, isPreset: true, hasActiveLicense: false }),
+    ).toBe(true);
+    expect(
+      isExemptFromOptimizerQuota({ medCount: 15, majorConflictCount: 6, isHospitalUnlocked: true, hasActiveLicense: false }),
     ).toBe(true);
     expect(
       isExemptFromOptimizerQuota({
@@ -740,7 +743,7 @@ describe("v2.39.0 Forensic Audit Cure — Frontend P0 & P1 Regression Guards", (
         totalRealRunsEver: 2,
         seenRunFingerprints: ["a|b", "c|d"],
       }),
-    ).toBe(1);
+    ).toBe(8);
 
     // 4. UI guards: Bulk Paste restricted to viewMode === "professional", Hospitalario Sandbox 2 demos & ClinicalBriefCard CTA
     const searchSrc = fs.readFileSync(

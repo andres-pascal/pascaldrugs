@@ -257,6 +257,7 @@ export function ActionPlanBuilder({
       careSetting: data.profile_echo?.care_setting,
       isPreset: isCurrentRunPreset,
       hasActiveLicense: isProActive,
+      isHospitalUnlocked: isHospitalMode,
       runFingerprint: fp,
       quotaState: currentQuota,
     });
@@ -271,7 +272,7 @@ export function ActionPlanBuilder({
       return;
     }
     setOptimizerQuotaModalOpen(true);
-  }, [data, isCurrentRunPreset, isProActive]);
+  }, [data, isCurrentRunPreset, isProActive, isHospitalMode]);
 
   useEffect(() => {
     if (externalOptimizerLaunchTick > 0 && externalOptimizerLaunchTick !== lastLaunchTickRef.current) {
@@ -2194,7 +2195,7 @@ export function ActionPlanBuilder({
               ? "Resolver interacciones + Grafo"
               : "Proponer reemplazo / ajuste seguro"}
           </button>
-          {!isProActive && (
+          {!isProActive && !isHospitalMode && (
             <span className="text-[10px] font-semibold text-indigo-200">
               {getRemainingFreeOptimizerRuns(optimizerQuota)}/{FREE_ANON_OPTIMIZER_RUNS} resoluciones complejas gratis este mes · ≤4 fárm. siempre gratis
             </span>

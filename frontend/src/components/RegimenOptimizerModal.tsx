@@ -6,6 +6,7 @@ import {
   AlertOctagon,
   AlertTriangle,
   Ban,
+  BookOpen,
   BookOpenCheck,
   CheckCircle2,
   ChevronDown,
@@ -24,6 +25,15 @@ import {
   X,
 } from "lucide-react";
 import { optimizeRegimen, verifyOptimizerBundle } from "@/lib/api";
+import {
+  BapEvidencePyramidCard,
+  BapOptionBadges,
+  GraphOptimizerTutorialModal,
+} from "@/components/GraphEvidencePyramidGuide";
+import {
+  hasSeenGraphTutorial,
+  markGraphTutorialSeen,
+} from "@/lib/graphTutorial";
 import {
   clearLocalFormularyOverlay,
   exportLocalFormularyJson,
@@ -1384,8 +1394,18 @@ export function RegimenOptimizerModal({
     typeof window === "undefined" ? true : window.innerWidth >= 768,
   );
   const [step3PassiveExpanded, setStep3PassiveExpanded] = useState(false);
+  const [bapPyramidDrawerOpen, setBapPyramidDrawerOpen] = useState(false);
+  const [graphTutorialOpen, setGraphTutorialOpen] = useState(false);
   const [voiDismissed, setVoiDismissed] = useState(false);
   const [portfolioOpen, setPortfolioOpen] = useState(true);
+
+  // Auto-open Graph & BAP Evidence Pyramid tutorial once on first real visit (1-click skippable for emergencies)
+  useEffect(() => {
+    if (!open || initialResult) return;
+    if (!hasSeenGraphTutorial()) {
+      setGraphTutorialOpen(true);
+    }
+  }, [open, initialResult]);
 
   // Live problem-by-problem selection draft & verified bundle
   const [draftSelections, setDraftSelections] = useState<Record<string, string>>(() =>
@@ -1821,14 +1841,26 @@ export function RegimenOptimizerModal({
               Verifica en vivo todas las alternativas en conjunto (interacciones cruzadas, órganos vulnerables, MBE, PGx y fármacos ancla) y las traslada al Plan y Posología.
             </p>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Cerrar simulador"
-            className="rounded-xl p-1.5 text-white/80 transition hover:bg-white/15 hover:text-white"
-          >
-            <X className="h-5 w-5" />
-          </button>
+          <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => setGraphTutorialOpen(true)}
+              className="inline-flex items-center gap-1 rounded-xl bg-white/15 px-2.5 py-1.5 text-[11px] font-extrabold text-amber-200 ring-1 ring-white/20 transition hover:bg-white/25"
+              title="Abrir guía rápida del Grafo de Conflictos y Pirámide de Evidencia BAP"
+            >
+              <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
+              <span className="hidden sm:inline">Guía Grafo + Pirámide BAP</span>
+              <span className="sm:hidden">Guía BAP</span>
+            </button>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Cerrar simulador"
+              className="rounded-xl p-1.5 text-white/80 transition hover:bg-white/15 hover:text-white"
+            >
+              <X className="h-5 w-5" />
+            </button>
+          </div>
         </div>
 
         {/* Sticky Progress Header (Anti-automation-bias explicit breakdown + Guardia/UCI 90s triage lens) */}
@@ -3214,6 +3246,12 @@ export function RegimenOptimizerModal({
                                     </span>
                                     <div className="min-w-0 flex-1 space-y-1">
                                       <div className="flex flex-wrap items-center gap-1.5">
+                                        <BapOptionBadges
+                                          isBapRecommended={opt.is_bap_recommended}
+                                          evidencePyramidLevel={opt.evidence_pyramid_level}
+                                          bapEvidenceWeightLabelEs={opt.bap_evidence_weight_label_es}
+                                          bapViabilityBandEs={opt.bap_viability_band_es}
+                                        />
                                         <span className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold ${sty.pill}`}>
                                           {opt.suitability_badge_es}
                                         </span>
@@ -3278,6 +3316,12 @@ export function RegimenOptimizerModal({
                                       <div className="text-xs font-extrabold text-slate-950">
                                         {opt.title_es}
                                       </div>
+
+                                      {opt.bap_rationale_es && (
+                                        <div className="text-[10.5px] font-semibold text-indigo-900/90">
+                                          <strong>Criterio BAP:</strong> {opt.bap_rationale_es}
+                                        </div>
+                                      )}
 
                                       <div className="flex flex-wrap items-center gap-1.5 text-[10.5px] text-slate-700">
                                         <span>
@@ -3854,6 +3898,12 @@ export function RegimenOptimizerModal({
                           <div className="flex flex-wrap items-start justify-between gap-2">
                             <div className="min-w-0 flex-1 space-y-1">
                               <div className="flex flex-wrap items-center gap-1.5">
+                                <BapOptionBadges
+                                  isBapRecommended={opt.is_bap_recommended}
+                                  evidencePyramidLevel={opt.evidence_pyramid_level}
+                                  bapEvidenceWeightLabelEs={opt.bap_evidence_weight_label_es}
+                                  bapViabilityBandEs={opt.bap_viability_band_es}
+                                />
                                 <span className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold ${sty.pill}`}>
                                   {opt.suitability_badge_es}
                                 </span>
@@ -3873,6 +3923,11 @@ export function RegimenOptimizerModal({
                                 )}
                               </div>
                               <div className="text-xs font-extrabold text-slate-950">{opt.title_es}</div>
+                              {opt.bap_rationale_es && (
+                                <p className="text-[10.5px] font-semibold text-indigo-900/90">
+                                  <strong>Criterio BAP:</strong> {opt.bap_rationale_es}
+                                </p>
+                              )}
                               <p className="text-[11px] text-slate-700">
                                 <strong>MBE:</strong> {opt.mbe_guideline_basis_es}
                               </p>
@@ -4014,18 +4069,37 @@ export function RegimenOptimizerModal({
                   {step3PreviewOpen ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
                   Vista previa consolidada a aplicar ({activeBundleSteps.length} cambio(s) activo(s) · {passiveMonitorSteps.length} vigilancia(s))
                 </button>
-                {passiveMonitorSteps.length > 0 && step3PreviewOpen && (
+                <div className="flex flex-wrap items-center gap-1.5">
                   <button
                     type="button"
-                    onClick={() => setStep3PassiveExpanded((v) => !v)}
-                    className="rounded-md bg-amber-50 px-2 py-0.5 text-[10px] font-extrabold text-amber-950 ring-1 ring-amber-300 hover:bg-amber-100"
+                    onClick={() => setBapPyramidDrawerOpen((v) => !v)}
+                    className="rounded-md bg-indigo-50 px-2 py-0.5 text-[10px] font-extrabold text-indigo-900 ring-1 ring-indigo-300 hover:bg-indigo-100"
                   >
-                    {step3PassiveExpanded
-                      ? "Ocultar vigilancia pasiva"
-                      : `Ver vigilancia pasiva y umbrales (${passiveMonitorSteps.length})`}
+                    {bapPyramidDrawerOpen ? "Ocultar Pirámide BAP" : "▲ Pirámide BAP (Niveles I–IV)"}
                   </button>
-                )}
+                  {passiveMonitorSteps.length > 0 && step3PreviewOpen && (
+                    <button
+                      type="button"
+                      onClick={() => setStep3PassiveExpanded((v) => !v)}
+                      className="rounded-md bg-amber-50 px-2 py-0.5 text-[10px] font-extrabold text-amber-950 ring-1 ring-amber-300 hover:bg-amber-100"
+                    >
+                      {step3PassiveExpanded
+                        ? "Ocultar vigilancia pasiva"
+                        : `Ver vigilancia pasiva y umbrales (${passiveMonitorSteps.length})`}
+                    </button>
+                  )}
+                </div>
               </div>
+
+              {bapPyramidDrawerOpen && (
+                <div className="mt-2">
+                  <BapEvidencePyramidCard
+                    compact
+                    counts={verifiedBundle.evidence_pyramid_counts}
+                    summaryEs={verifiedBundle.bap_pyramid_summary_es}
+                  />
+                </div>
+              )}
 
               {step3PreviewOpen && (
                 <div className="mt-2 max-h-36 space-y-1.5 overflow-y-auto pr-1">
@@ -4141,6 +4215,17 @@ export function RegimenOptimizerModal({
           </div>
         </div>
       </div>
+
+      <GraphOptimizerTutorialModal
+        open={graphTutorialOpen}
+        pyramidCounts={verifiedBundle?.evidence_pyramid_counts}
+        onClose={(dontShowAgain) => {
+          if (dontShowAgain) {
+            markGraphTutorialSeen();
+          }
+          setGraphTutorialOpen(false);
+        }}
+      />
     </div>
   );
 }

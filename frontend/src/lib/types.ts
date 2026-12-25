@@ -420,6 +420,12 @@ export interface MissingContextCue {
 
 export type ConfirmedFormulationCode = "mycophenolate_ec_mps";
 export type EpistemicLayerCode = "E1_DIRECT" | "E2_MECHANISTIC" | "E3_EXPLORATORY";
+
+export type EvidencePyramidLevel =
+  | "nivel_1_mbe_direct"
+  | "nivel_2_protocol_pgx"
+  | "nivel_3_mechanistic_bridge"
+  | "nivel_4_exploratory_anchor";
 export type RescueKindCode =
   | "deprescribe"
   | "formulation_switch"
@@ -2419,6 +2425,13 @@ export interface SimulatedReplacementOption {
   suggested_timing_note_es?: string | null;
   monitoring_labs_es: string[];
   official_sources_es: string;
+  evidence_pyramid_level?: EvidencePyramidLevel;
+  evidence_pyramid_rank?: 1 | 2 | 3 | 4;
+  evidence_pyramid_label_es?: string;
+  bap_evidence_weight_label_es?: string;
+  bap_viability_band_es?: string;
+  is_bap_recommended?: boolean;
+  bap_rationale_es?: string;
 }
 
 export interface AlertDrugOptimizationGroup {
@@ -2494,6 +2507,10 @@ export interface GraphResolutionStep {
   monitoring_thresholds_es?: string[];
   organ_shift_status?: OrganShiftStatus;
   organ_shift_warnings_es?: string[];
+  evidence_pyramid_level?: EvidencePyramidLevel;
+  evidence_pyramid_rank?: 1 | 2 | 3 | 4;
+  evidence_pyramid_label_es?: string;
+  is_bap_recommended?: boolean;
 }
 
 export interface GraphOptimizationPath {
@@ -2648,6 +2665,13 @@ export interface ProblemResolutionOption {
   pathology_coverage_warning_es?: string | null;
   confidence_level?: ConfidenceTierLevel;
   local_availability_level?: LocalAvailabilityLevelCode | null;
+  evidence_pyramid_level?: EvidencePyramidLevel;
+  evidence_pyramid_rank?: 1 | 2 | 3 | 4;
+  evidence_pyramid_label_es?: string;
+  bap_evidence_weight_label_es?: string;
+  bap_viability_band_es?: string;
+  is_bap_recommended?: boolean;
+  bap_rationale_es?: string;
 }
 
 export interface ConflictProblemItem {
@@ -2791,6 +2815,8 @@ export interface FullResolutionBundle {
   resulting_regimen_display_es: string[];
   pathology_coverage_preserved?: boolean;
   abandoned_pathology_warnings_es?: string[];
+  evidence_pyramid_counts?: Record<string, number>;
+  bap_pyramid_summary_es?: string;
 }
 
 export interface DisambiguationChoiceChip {

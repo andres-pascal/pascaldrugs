@@ -23,9 +23,10 @@ export const OPTIMIZER_METER_STORAGE_KEY = "pascal_optimizer_meter_v1";
 const IDB_OPTIMIZER_METER_KEY = "optimizer_meter_v1";
 const PRO_CHANGE_EVENT = "pascal-pro-state-changed";
 
-/** Ethical PLG soft quota (Modelo E): 3 real complex optimizations/month without registration.
- *  100% of safety alerts, presets, and <=4-drug simple checks remain FREE and EXEMPT forever! */
-export const FREE_ANON_OPTIMIZER_RUNS = 3;
+/** Ethical PLG soft quota (Modelo E · v2.48.0): 10 real complex optimizations/month without registration
+ *  so clinicians genuinely master the Conflict Graph & BAP Evidence Pyramid.
+ *  100% of safety alerts, presets, Hospitalario sessions, and <=4-drug simple checks remain FREE and EXEMPT forever! */
+export const FREE_ANON_OPTIMIZER_RUNS = 10;
 
 export interface OptimizerQuotaState {
   monthKey: string;
@@ -195,10 +196,11 @@ export function isExemptFromOptimizerQuota(params: {
   careSetting?: CareSetting;
   isPreset?: boolean;
   hasActiveLicense?: boolean;
+  isHospitalUnlocked?: boolean;
   runFingerprint?: string;
   quotaState?: OptimizerQuotaState;
 }): boolean {
-  if (params.hasActiveLicense) return true;
+  if (params.hasActiveLicense || params.isHospitalUnlocked) return true;
   if (params.isPreset) return true;
   if (
     params.medCount <= 4 &&

@@ -1,5 +1,5 @@
 /**
- * Capacitor Native App Configuration for Concomitant Pascal (iOS & Android · v2.47.0).
+ * Capacitor Native App Configuration for Concomitant Pascal (iOS & Android · v2.48.0).
  *
  * Security & App Store / Google Play Compliance Guarantees:
  * - Bundles static Next.js output (`webDir: "out"`) on-device (Apple Guideline 4.2 compliance).

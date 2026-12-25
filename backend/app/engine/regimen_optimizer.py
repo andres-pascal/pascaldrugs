@@ -67,6 +67,11 @@ from app.engine.admissibility_gate import (
     is_valid_or_substitute,
     verify_post_simulation_admissibility,
 )
+from app.engine.bap_evidence_pyramid import (
+    annotate_and_crown_problem_options_bap,
+    annotate_and_crown_sim_options_bap,
+    summarize_bundle_bap_pyramid,
+)
 from app.engine.burden_and_allergies import (
     ACB_SCORE_BY_INN,
     compute_anticholinergic_burden,
@@ -3631,18 +3636,10 @@ def _simulate_drug_options(
                 reason_es=f"Evaluado y no priorizado: {b_es}{cls_tag} — {clashes}.",
             )
 
-    tier_order = {"optimal": 0, "good_with_monitoring": 1, "partial_improvement": 2, "not_recommended": 3}
-    shift_pen_map = {"none": 0, "caution_monitor": 10, "avoid_vulnerable_organ": 28}
-    combined.sort(
-        key=lambda o: (
-            tier_order.get(o.suitability_tier, 9),
-            0 if o.risk_reduction_pct > 0 else 1,
-            o.alerts_after.total_risk_score + shift_pen_map.get(o.organ_shift_status, 0),
-            -o.risk_reduction_pct,
-            _formulary_maturity_rank(o.replacement_drug_inn_en),
-            0 if o.replacement_drug_inn_en in _FIRST_LINE_CLEAN_SWAPS else 1,
-            0 if o.action_type in ("switch_drug", "formulation_switch") else 1,
-        )
+    combined = annotate_and_crown_sim_options_bap(
+        combined,
+        formulary_maturity_fn=_formulary_maturity_rank,
+        first_line_clean_inns=_FIRST_LINE_CLEAN_SWAPS,
     )
     return combined[:7]
 
@@ -3755,6 +3752,12 @@ def _to_graph_step(
         monitoring_thresholds_es=list(prob_opt.monitoring_thresholds_es) if prob_opt else [],
         organ_shift_status=opt.organ_shift_status,
         organ_shift_warnings_es=list(opt.organ_shift_warnings_es),
+        evidence_pyramid_level=(prob_opt.evidence_pyramid_level if prob_opt else opt.evidence_pyramid_level),
+        evidence_pyramid_rank=(prob_opt.evidence_pyramid_rank if prob_opt else opt.evidence_pyramid_rank),
+        evidence_pyramid_label_es=(
+            (prob_opt.evidence_pyramid_label_es if prob_opt and prob_opt.evidence_pyramid_label_es else opt.evidence_pyramid_label_es)
+        ),
+        is_bap_recommended=bool(prob_opt.is_bap_recommended if prob_opt else opt.is_bap_recommended),
     )
 
 
@@ -5285,6 +5288,14 @@ def _build_conflict_problems(
                 # Keep rescued options ahead of plain pause_temporary on RAAS/anchor conflicts while always retaining monitor/syndrome fallbacks
                 final_opts = [*rescue_out.rescued_options, *non_mon_existing, *mon_existing][:7]
 
+        # BAP-Rx Evidence Pyramid ranking & crowning (v2.48.0: Bellman–Aubin–Pascal epistemic weight + Aubin viability)
+        final_opts = annotate_and_crown_problem_options_bap(
+            final_opts,
+            target_problem_id=pid,
+            problem_severity=rep_edge.severity,
+            preserve_top_rescued=is_dead_end_rescued,
+        )
+
         # Honest 6-State Resolvability Classification (v2.32.0: NEVER calls non-anchor dead-ends "fármaco ancla"!)
         top_opt = final_opts[0] if final_opts else None
         if top_opt and pid in top_opt.resolves_problem_ids:
@@ -6120,6 +6131,8 @@ def _verify_selection_bundle(
             st.monitoring_thresholds_es = merged_step_thrs
         built_steps.append(st)
 
+    pyr_counts, pyr_summary = summarize_bundle_bap_pyramid(built_steps)
+
     return FullResolutionBundle(
         bundle_id=bundle_id,
         is_custom_selection=is_custom,
@@ -6154,6 +6167,8 @@ def _verify_selection_bundle(
         resulting_regimen_display_es=[d.inn_es.split(" (")[0].strip() for d in final_drugs],
         pathology_coverage_preserved=effective_cov_ok,
         abandoned_pathology_warnings_es=[] if effective_cov_ok else list(cov_report.abandoned_warnings_es),
+        evidence_pyramid_counts=pyr_counts,
+        bap_pyramid_summary_es=pyr_summary,
     )
 
 

@@ -4667,9 +4667,11 @@ export default function HomePage() {
                               optimizerQuotaLabelEs={
                                 isProActive
                                   ? `${formatProPlanLabelEs(proLicense?.verified?.plan)} · Ilimitado`
-                                  : isCurrentRunPreset
-                                    ? "Ejemplo gratuito · no consume cuota"
-                                    : `${getRemainingFreeOptimizerRuns(optimizerQuota)}/${FREE_ANON_OPTIMIZER_RUNS} resoluciones complejas gratis este mes`
+                                  : isHospitalMode
+                                    ? "Modo Hospitalario · Ilimitado"
+                                    : isCurrentRunPreset
+                                      ? "Ejemplo gratuito · no consume cuota"
+                                      : `${getRemainingFreeOptimizerRuns(optimizerQuota)}/${FREE_ANON_OPTIMIZER_RUNS} resoluciones complejas gratis este mes`
                               }
                             />
                             {isHospitalMode && result.hospital_safety && (

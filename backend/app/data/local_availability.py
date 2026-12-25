@@ -141,6 +141,7 @@ _EXTRA_IV_IM_HOSPITAL_INNS: frozenset[str] = frozenset(
         "ocrelizumab", "natalizumab", "alemtuzumab", "alteplase", "tenecteplase", "streptokinase",
         "magnesium sulfate", "calcium chloride",
         "fosphenytoin",
+        "argatroban",
     }
 )
 # Dual-route drugs available BOTH orally (outpatient) and IV/IM (hospital/NPO)

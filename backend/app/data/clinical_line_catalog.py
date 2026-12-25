@@ -305,7 +305,31 @@ ATOMIC_THERAPEUTIC_LINES: tuple[AtomicTherapeuticLine, ...] = (
         guideline_citation_es="ESC Valvulopatías · AHA/ACC (ACOD contraindicados en prótesis mecánica)",
         evidence_grade_es="ESC Clase I (válvula mecánica)",
         applicable_when_conditions=frozenset({"mechanical_heart_valve"}),
+        requires_any_baseline_inns=frozenset({"clopidogrel", "prasugrel", "ticagrelor", "aspirin"}),
         monitoring_thresholds_es=("Control estrecho de INR en rango objetivo valvular + gastroprotección con pantoprazol",),
+    ),
+    # =========================================================================
+    # 1b. IC-FEr sin SRAA posible (Hiperkalemia / Angioedema / ERC): Hidralazina + Dinitrato de Isosorbida
+    # =========================================================================
+    AtomicTherapeuticLine(
+        line_id="line:hfref:hydralazine_isdn",
+        problem_key="prob:hfref_raas_alternative",
+        condition_id="hfref_four_pillars",
+        condition_label_es="IC-FEr (alternativa atómica cuando ARNI/IECA/ARA-II no son viables)",
+        line_tier="2L",
+        line_label_es="Asociación vasodilatadora validada en IC-FEr (A-HeFT / ESC): Hidralazina + Dinitrato de isosorbida",
+        required_inns=frozenset({"hydralazine", "isosorbide dinitrate"}),
+        replaces_pool_inns=frozenset(
+            {"enalapril", "lisinopril", "ramipril", "perindopril", "captopril", "losartan", "valsartan", "candesartan", "sacubitril/valsartan"}
+        ),
+        guideline_citation_es="ESC Insuficiencia Cardíaca 2023 · AHA/ACC HF 2022 (Clase IIa · A-HeFT)",
+        evidence_grade_es="ESC Clase IIa / AHA Clase I-IIa (asociación atómica, nunca monoterapia)",
+        applicable_when_conditions=frozenset({"hfref_four_pillars"}),
+        forbidden_when_conditions=frozenset({"cirrhosis_ascites", "portal_htn_variceal_prophylaxis"}),
+        monitoring_thresholds_es=(
+            "Verificar ausencia absoluta de inhibidores PDE5 (sildenafilo/tadalafilo/vardenafilo) por nitrato activo",
+            "Vigilar presión arterial ortostática, cefalea y adherencia TID",
+        ),
     ),
     # =========================================================================
     # 2. VIH TAR Completo + Coinfección VHB (Switch Atómico Multi-Fármaco pH-Independiente)
@@ -550,6 +574,7 @@ ATOMIC_THERAPEUTIC_LINES: tuple[AtomicTherapeuticLine, ...] = (
         replaces_pool_inns=frozenset({"omeprazole", "esomeprazole", "pantoprazole", "clarithromycin", "amoxicillin"}),
         guideline_citation_es="Consenso Maastricht VI / ACG H. pylori 2024",
         evidence_grade_es="Maastricht VI / ACG 1.ª línea (evita claritromicina)",
+        applicable_when_conditions=frozenset({"h_pylori_active_eradication"}),
         requires_any_baseline_inns=frozenset({"clarithromycin"}),
         monitoring_thresholds_es=(
             "Evitar alcohol con metronidazol y vigilar fotosensibilidad / separación de cationes con doxiciclina",

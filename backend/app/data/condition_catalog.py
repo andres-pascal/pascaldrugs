@@ -178,6 +178,14 @@ CLINICAL_CONDITION_SPECS: dict[ClinicalConditionCode, ClinicalConditionSpec] = {
                 source_citation_es="ESC Insuficiencia Cardíaca 2023 · AHA/ACC HF · ALLHAT",
             ),
             HardDiseaseContraindication(
+                rule_id="hfref_mra_no_finerenone",
+                condition_id="hfref_four_pillars",
+                blocked_inns=frozenset({"finerenone"}),
+                applies_when_source_inns=frozenset({"spironolactone", "eplerenone"}),
+                reason_es="En IC-FEr, finerenona (ARM no esteroideo con evidencia en ERC diabética/IC-FEp) no sustituye 1:1 a los ARM esteroideos pilares de mortalidad (espironolactona/eplerenona).",
+                source_citation_es="ESC Insuficiencia Cardíaca 2023 · KDIGO 2024 · FINEARTS-HF",
+            ),
+            HardDiseaseContraindication(
                 rule_id="hfref_no_non_dhp_ccb",
                 condition_id="hfref_four_pillars",
                 blocked_inns=frozenset({"verapamil", "diltiazem"}),
@@ -626,9 +634,14 @@ def infer_contextual_conditions(
         _add("autoimmune_dmard_mtx")
         bindings.append(IndicationDrugBinding("methotrexate", "autoimmune_dmard_mtx", "inferred_from_regimen"))
 
-    # 3k. Obstetric / lactation anticoagulation, HTN or active pregnancy/lactation with DOACs
+    # 3k. Obstetric / lactation anticoagulation, HTN (including RAAS blockers in pregnancy!) or DOACs
+    _RAAS_PREG_TRIGGERS = {
+        "enalapril", "lisinopril", "ramipril", "captopril", "perindopril",
+        "losartan", "valsartan", "candesartan", "irbesartan", "telmisartan", "olmesartan",
+        "sacubitril/valsartan",
+    }
     if (profile.pregnant or profile.lactating) and (
-        bool(inns & ({"enoxaparin", "heparin", "dalteparin", "warfarin", "labetalol", "methyldopa", "nifedipine"} | _DOAC_INNS))
+        bool(inns & ({"enoxaparin", "heparin", "dalteparin", "warfarin", "labetalol", "methyldopa", "nifedipine"} | _DOAC_INNS | (_RAAS_PREG_TRIGGERS if profile.pregnant else set())))
     ):
         _add("obstetric_vte_pregnancy")
 

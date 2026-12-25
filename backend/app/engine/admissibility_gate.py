@@ -322,18 +322,30 @@ def is_valid_or_substitute(
     t_cand = infer_mechanistic_tensor(cand)
     if t_src.therapeutic_entity_role != "standalone_active" or t_cand.therapeutic_entity_role != "standalone_active":
         return False, 0.0, "Entidad no intercambiable (coadyuvante, booster o antídoto)."
-    if t_cand.substitute_policy == "never_suggest_auto":
+    # Specialist-supervised DOAC -> Warfarin rescue strictly for mechanical valve or CKD G4-G5/ESRD
+    cond_set_or = set(active_condition_ids or ())
+    is_valve_or_esrd_vka_rescue = (
+        cand == "warfarin"
+        and src in ("apixaban", "rivaroxaban", "dabigatran", "edoxaban")
+        and bool(cond_set_or & {"mechanical_heart_valve", "chronic_kidney_disease_g4_g5"})
+    )
+    if t_cand.substitute_policy == "never_suggest_auto" and not is_valve_or_esrd_vka_rescue:
         return False, 0.0, "Política de seguridad restringe sustitución automática."
+    if is_valve_or_esrd_vka_rescue:
+        return True, 0.78, "Transición supervisada por especialista hacia AVK (warfarina con control INR) en válvula mecánica o ERC terminal (ESC/KDIGO)."
 
     cons = evaluate_target_conservation(cand, src, active_condition_ids)
     if cons.accepted and cons.tau_cons >= TAU_CONS_MIN_THRESHOLD:
         return True, cons.tau_cons, cons.bridge_rationale_es or cons.family_label_es
 
     # Strict fallback ONLY for homogeneous same-ATC4 peers not yet enumerated in VFF (never cross-ATC4!)
-    # v2.46.0 P0: never equate Class III antiarrhythmic sotalol with C07AA beta-blockers, nor ditan lasmiditan with N02CC triptans!
+    # v2.46.0 P0 + v2.56.0: never equate Class III sotalol with C07AA BBs, ditan lasmiditan with N02CC triptans,
+    # parenteral ICU argatroban with B01AE dabigatran, or non-steroidal finerenone with C03DA steroidal MRAs!
     _ATC4_PEER_EXCLUSIONS: dict[str, frozenset[str]] = {
         "C07AA": frozenset({"sotalol"}),
         "N02CC": frozenset({"lasmiditan"}),
+        "B01AE": frozenset({"argatroban"}),
+        "C03DA": frozenset({"finerenone"}),
     }
     if (
         t_src.atc4
@@ -527,6 +539,15 @@ def evaluate_candidate_admissibility(
                 source_citation_es="FDA SPL · EMA EPAR · ACOG",
                 equivalence_tau=tau_val,
             )
+        if cand in ("hydrochlorothiazide", "chlorthalidone", "indapamide") and cand not in active_inns:
+            return AdmissibilityVerdict(
+                False,
+                ("G3_PREGNANCY_THIAZIDE_AVOID",),
+                rule_id="G3:pregnancy_thiazide",
+                reason_es=f"{entry.inn_es} (diurético tiazídico) se evita como sustituto antihipertensivo en gestación por depleción de volumen plasmático; priorizar labetalol, nifedipino o metildopa.",
+                source_citation_es="ACOG Gestational HTN · ESC Pregnancy 2024",
+                equivalence_tau=tau_val,
+            )
     if profile.lactating:
         lact_tier = classify_lactation_alert_tier(cand, in_lactation_alerts_dict=(cand in LACTATION_ALERTS_ES))
         if lact_tier == "contraindicated_avoid":
@@ -644,6 +665,26 @@ def evaluate_candidate_admissibility(
                 rule_id="G4:outpatient_route",
                 reason_es=route_reason or f"{entry.inn_es} requiere vía parenteral hospitalaria incompatible con alta ambulatoria.",
                 source_citation_es="Compatibilidad Vía × Entorno Asistencial",
+                equivalence_tau=tau_val,
+            )
+        # v2.56.0 (DL4 fix): Do not auto-replace a chronic outpatient oral anticoagulant with SC LMWH/fondaparinux
+        # unless pregnancy, lactation, active cancer/oncology VTE, or NPO explicitly requires parenteral anticoagulation!
+        if (
+            src in ("apixaban", "rivaroxaban", "dabigatran", "edoxaban", "warfarin", "acenocoumarol")
+            and cand in ("enoxaparin", "dalteparin", "tinzaparin", "nadroparin", "fondaparinux")
+            and not (
+                profile.pregnant
+                or profile.lactating
+                or bool(set(active_condition_ids) & {"obstetric_vte_pregnancy", "oncology_fluoropyrimidine", "vte_cancer_associated"})
+                or "npo_fasting" in nutr_flags
+            )
+        ):
+            return AdmissibilityVerdict(
+                False,
+                ("G4_PARENTERAL_OAC_OUTPATIENT_UNNECESSARY",),
+                rule_id="G4:outpatient_parenteral_oac",
+                reason_es=f"{entry.inn_es} (vía subcutánea) se reserva para embarazo, oncología/TEV activo, NPO o puente hospitalario, no como relevo ambulatorio crónico de anticoagulación oral.",
+                source_citation_es="ESC FA 2024 · ASH VTE Guidelines",
                 equivalence_tau=tau_val,
             )
     if require_local_available:

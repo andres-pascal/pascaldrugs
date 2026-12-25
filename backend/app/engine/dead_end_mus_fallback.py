@@ -733,9 +733,10 @@ def classify_problem_confidence_level(
     level2_candidates: list[Level2FamilyLocalCandidate],
 ) -> ConfidenceTierLevel:
     """Strictly separate every problem into one of the 3 explicit clinical confidence bands."""
-    # Level 3: Irreducible dead-end (no active Level-1 swap/rescue AND no safe Level-2 local candidate)
+    # Level 3: Irreducible dead-end (no active Level-1 swap/rescue AND no safe Level-2 local candidate;
+    # v2.56.0: bare `pause_temporary` alone does NOT count as a resolved Level-1 therapeutic line!)
     has_active_l1 = any(
-        o.action_type in ("switch_drug", "formulation_switch", "add_enabler", "add_prophylaxis", "dose_adjust", "schedule_space", "deprescribe", "pause_temporary")
+        o.action_type in ("switch_drug", "formulation_switch", "add_enabler", "add_prophylaxis", "dose_adjust", "schedule_space", "deprescribe")
         and o.epistemic_layer == "E1_DIRECT"
         and o.preserves_pathology_coverage
         for o in problem.options

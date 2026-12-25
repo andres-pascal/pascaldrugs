@@ -306,6 +306,31 @@ function mapTextAndIcdToConditionCodes(
   if (/tamoxifeno|tamoxifen|cancer de mama|cáncer de mama/.test(low) || /^(2C60|2C61)/.test(icd)) {
     add("breast_cancer_tamoxifen_cyp2d6");
   }
+  // Complete 40/40 ClinicalConditionCode mappings (v2.57.0)
+  if (/hta resistente|hipertension resistente|hipertensión resistente|nefroprotecci/.test(low) || /^(BA00|BA01)/.test(icd)) {
+    add("hta_resistant_ckd");
+  }
+  if (/dispepsia|reflujo leve|erge leve|gastroprotecci/.test(low) || /^(DA22|DD90)/.test(icd)) {
+    add("gerd_mild_functional");
+  }
+  if (/tev.*(cancer|cáncer|oncolog)|trombosis.*(cancer|cáncer|oncolog)/.test(low)) {
+    add("vte_cancer_associated");
+  }
+  if (/erc.*(g4|g5|estadio 4|estadio 5|severa|avanzada|di[aá]lisis)|tfge?\s*<\s*30/.test(low) || Boolean(mods?.ckd_gfr_lt_30) || /^GB61\.[45]/.test(icd)) {
+    add("chronic_kidney_disease_g4_g5");
+  }
+  if (/estado epil[eé]ptico|epilepsia refractaria|status epilepticus/.test(low) || /^8A62/.test(icd)) {
+    add("epilepsy_status_or_refractory");
+  }
+  if (/\bgota\b|hiperuricemia|tofos|gout/.test(low) || /^FA25/.test(icd)) {
+    add("gout_chronic_tophaceous_ckd");
+  }
+  if (/hipotiroid|levotiroxina|hypothyroid/.test(low) || /^5A00/.test(icd)) {
+    add("thyroid_hypo_replacement");
+  }
+  if (/osteoporosis grave|osteoporosis severa|fractura osteopor[oó]tica|denosumab/.test(low) || /^FB83/.test(icd)) {
+    add("severe_osteoporosis_antiresorptive");
+  }
   return out;
 }
 
@@ -518,10 +543,10 @@ function mapAge(ageYears: number | null | undefined, frailModifier: boolean): { 
 export function extractPascalDxTokenFromUrlOrHash(rawInput: string): string | null {
   const hashIdx = rawInput.indexOf("#");
   const fragment = hashIdx >= 0 ? rawInput.slice(hashIdx + 1) : rawInput.replace(/^#/, "");
-  if (!fragment.includes("pascal_dx_orders=")) return null;
+  if (!fragment.includes("pascal_dx_orders=") && !fragment.includes("pascal_dx=")) return null;
   try {
     const params = new URLSearchParams(fragment);
-    const token = params.get("pascal_dx_orders");
+    const token = params.get("pascal_dx_orders") || params.get("pascal_dx");
     if (!token || token.length > MAX_PASCAL_DX_TOKEN_CHARS) return null;
     return token.trim();
   } catch {
@@ -983,4 +1008,32 @@ export function buildPascalClinicoReturnPayload(params: {
     unresolved_mus_count: Math.max(0, Math.floor(params.unresolvedMusCount ?? 0)),
     zero_phi: true,
   };
+}
+
+function utf8ToBase64Url(input: string): string {
+  const bytes = new TextEncoder().encode(input);
+  let bin = "";
+  for (let i = 0; i < bytes.length; i += 1) {
+    bin += String.fromCharCode(bytes[i]);
+  }
+  const b64 = typeof btoa === "function" ? btoa(bin) : Buffer.from(bytes).toString("base64");
+  return b64.replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+/**
+ * Build stateless 0% PHI return deep-link URL back to Pascal Clínico (`#pascal_concomitant_return=...`).
+ */
+export function buildPascalClinicoReturnUrl(
+  params: {
+    diseaseId: string;
+    reconciledInnsEn: string[];
+    selectedLineIds?: string[];
+    unresolvedMusCount?: number;
+  },
+  baseUrl = "https://clinico.drugsconcomitant.com/",
+): string {
+  const payload = buildPascalClinicoReturnPayload(params);
+  const token = utf8ToBase64Url(JSON.stringify(payload));
+  const cleanBase = baseUrl.replace(/#.*$/, "");
+  return `${cleanBase}#pascal_concomitant_return=${encodeURIComponent(token)}`;
 }

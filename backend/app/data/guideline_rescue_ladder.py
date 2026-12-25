@@ -841,52 +841,24 @@ def lookup_generic_guideline_escalation_inns(
     active_disease_codes: list[str],
     disease_to_gids: dict[str, tuple[str, ...]],
     max_candidates: int = 8,
+    active_condition_ids: list | None = None,
 ) -> list[tuple[str, str, str]]:
-    """Strict therapeutic-pillar fallback across non-cross-cutting guidelines (v2.33.0).
+    """Strict OR-equivalent 2nd/3rd-line-FIRST escalation across the 32 MBE guidelines (v2.56.0).
 
-    - NEVER scans cross-cutting/multi-disease guidelines (`pgx_cpic_fda_aemps`, `hiv_tb_who_consolidated`, etc.)
-    - NEVER sweeps unrelated `active_disease_codes` from other drugs in the regimen
-    - REQUIRES `shares_therapeutic_pillar(source_inn_en, candidate)` AND excludes `avoid_caution`/`never_suggest_auto`!
+    Delegates to `guideline_escalation_layer.lookup_mbe_escalation_candidates_v2` so 2L/3L options
+    are prioritized ahead of already-failed 1L siblings while preserving strict `is_valid_or_substitute`
+    (zero AND-pillar leaks such as furosemide -> bisoprolol!).
     """
-    src_low = (source_inn_en or "").strip().lower()
-    gids_to_scan: list[str] = []
-    for role in DRUG_GUIDELINE_ROLES_MULTI.get(src_low, ()):
-        gid = getattr(role, "guideline_id", "")
-        if gid and gid not in _CROSS_CUTTING_NON_SUBSTITUTION_GIDS and gid not in gids_to_scan:
-            gids_to_scan.append(gid)
+    from app.engine.guideline_escalation_layer import lookup_mbe_escalation_candidates_v2
 
-    out: list[tuple[str, str, str]] = []
-    seen: set[str] = {src_low}
-    preferred_order = ("first_line", "second_line", "third_line_special", "rescue_symptomatic")
-    for gid in gids_to_scan[:3]:
-        enr = GUIDELINE_ENRICHMENT.get(gid)
-        if not enr:
-            continue
-        g_obj = GUIDELINE_BY_ID.get(gid)
-        g_short = f"{g_obj.organization} ({g_obj.evidence_year})" if g_obj else gid
-        for target_lc in preferred_order:
-            for tl in enr.treatment_lines:
-                if tl.line_code != target_lc:
-                    continue
-                for member in tl.member_inns:
-                    m_low = member.strip().lower()
-                    if m_low in seen or m_low not in DRUG_BY_INN_EN:
-                        continue
-                    seen.add(m_low)
-                    # Hard ontological invariant I2 (v2.37.0): strict OR-substitution equivalence
-                    # (retires coarse AND-pillar `shares_therapeutic_pillar` so furosemide -/-> bisoprolol!)
-                    from app.engine.admissibility_gate import is_valid_or_substitute
-
-                    ok_or, _tau_or, _ = is_valid_or_substitute(src_low, m_low)
-                    if not ok_or:
-                        continue
-                    t_cand = infer_mechanistic_tensor(m_low)
-                    if t_cand.substitute_policy == "never_suggest_auto":
-                        continue
-                    out.append((m_low, gid, f"{tl.line_label_es} — {g_short}"))
-                    if len(out) >= max_candidates:
-                        return out
-    return out
+    hits = lookup_mbe_escalation_candidates_v2(
+        source_inn_en=source_inn_en,
+        active_disease_codes=active_disease_codes,
+        disease_to_gids=disease_to_gids,
+        active_condition_ids=active_condition_ids,
+        max_candidates=max_candidates,
+    )
+    return [(cand, gid, ctx) for cand, gid, _lc, ctx in hits]
 
 
 ALL_RESCUE_LADDER_INNS: frozenset[str] = frozenset(

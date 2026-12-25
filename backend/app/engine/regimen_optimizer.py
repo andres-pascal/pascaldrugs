@@ -85,6 +85,11 @@ from app.engine.burden_and_allergies import (
 )
 from app.engine.ddi_engine import analyze_concomitant_interactions
 from app.engine.dead_end_rescue import compute_rescue_budget, run_dead_end_rescue
+from app.engine.guideline_escalation_layer import (
+    build_mbe_escalation_layer_summary,
+    get_external_candidates_for_source,
+    normalize_external_condition_lines,
+)
 from app.engine.duplication_resolver import (
     FUNCTIONAL_REDUNDANCY_RULES,
     SAME_CLASS_DUPLICATION_RULES,
@@ -151,6 +156,7 @@ from app.schemas import (
     CrossCandidateClash,
     EvidencePyramidLevel,
     ExcludedCandidateItem,
+    ExternalConditionAlternativeLineInput,
     FullResolutionBundle,
     GraphExplanationBlock,
     GraphExplanationHighlight,
@@ -264,7 +270,7 @@ CROSS_MECHANISM_FUNCTION_GROUPS: dict[str, tuple[str, tuple[str, ...]]] = {
     ),
     "statins_lipids": (
         "Control lipídico / prevención cardiovascular",
-        ("simvastatin", "atorvastatin", "rosuvastatin", "pravastatin", "pitavastatin", "ezetimibe"),
+        ("simvastatin", "atorvastatin", "rosuvastatin", "pravastatin", "pitavastatin", "fluvastatin", "ezetimibe"),
     ),
     "lipids_non_statin": (
         "Dislipidemia no estatina / hipertrigliceridemia",
@@ -955,6 +961,8 @@ def _build_canonical_problem_option(
         confirmed_formulation_code=conf_form_code,  # type: ignore[arg-type]
         preserves_pathology_coverage=preserves_cov,
         pathology_coverage_warning_es=cov_warn,
+        escalation_source=sim_opt.escalation_source,
+        escalation_line_tier=sim_opt.escalation_line_tier,
     )
 
 
@@ -964,6 +972,7 @@ class _OptimizerRuntimeCaches:
 
     spl_pair_cache: dict[tuple[str, str], dict[str, Any] | None] = field(default_factory=dict)
     posology_contra_cache: dict[str, tuple[bool, str | None, str]] = field(default_factory=dict)
+    declared_condition_ids: tuple[ClinicalConditionCode, ...] = ()
 
 
 _OPT_RT_CACHES: contextvars.ContextVar[_OptimizerRuntimeCaches | None] = contextvars.ContextVar(
@@ -1992,6 +2001,34 @@ def _evaluate_regimen_snapshot(
                     is_beers_monotherapy_node = True
                     raw_reason = _beers_mono_es[d_item.inn_en]
                     ref_inn_es = d_item.inn_es
+        # v2.56.0 (DM4 fix): Catch explicit declared Class III / absolute disease-drug contraindications at baseline
+        # (e.g. Pioglitazone / Verapamil / Diltiazem in declared HFrEF, DOAC in declared Mechanical Valve)
+        if not is_contra and rt is not None and rt.declared_condition_ids:
+            _BASELINE_DECLARED_CONTRA_RULE_IDS = frozenset(
+                {
+                    "hfref_forbid_class_iii_harm",
+                    "hfref_no_non_dhp_ccb",
+                    "mech_valve_no_doac",
+                    "cdiff_no_loperamide",
+                    "myasthenia_forbid_nmj_blockers",
+                }
+            )
+            for d_cid in rt.declared_condition_ids:
+                c_spec = CLINICAL_CONDITION_SPECS.get(d_cid)
+                if not c_spec:
+                    continue
+                for h_rule in c_spec.hard_contraindications:
+                    if (
+                        h_rule.rule_id in _BASELINE_DECLARED_CONTRA_RULE_IDS
+                        and not h_rule.applies_when_source_inns
+                        and d_item.inn_en in h_rule.blocked_inns
+                    ):
+                        is_contra = True
+                        raw_reason = f"{c_spec.short_chip_es}: {h_rule.reason_es}"
+                        ref_inn_es = d_item.inn_es
+                        break
+                if is_contra:
+                    break
         if not is_contra:
             continue
         reason = raw_reason or "Contraindicado en el perfil actual"
@@ -2606,6 +2643,7 @@ def _gather_candidate_substitutes(
     trace_ledger: SuppressedCandidateLedger | None = None,
     preferred_local_inns: set[str] | None = None,
     stocked_local_inns: set[str] | None = None,
+    external_condition_lines: list[ExternalConditionAlternativeLineInput] | None = None,
 ) -> list[str]:
     """Gather clean candidate INNs through the Single Admissibility Gate (G1–G4)."""
     src_inn = source_drug.inn_en
@@ -2613,6 +2651,7 @@ def _gather_candidate_substitutes(
     excl_set = excluded_inns or set()
     seen: set[str] = set(active_inns) | {src_inn} | excl_set
     cond_ids: list[ClinicalConditionCode] = list(active_condition_ids or [])
+    ext_priority_inns: set[str] = set()
 
     src_dup_ids: set[str] = {cid for cid, _clbl in _dup_groups_for_drug(src_inn)}
     occupied_dup_ids: set[str] = set()
@@ -2642,12 +2681,16 @@ def _gather_candidate_substitutes(
     active_strata.update(profile.metabolic_flags or [])
     active_strata.update(profile.nutritional_flags or [])
 
-    def _add(cand: str | None) -> None:
+    def _add(cand: str | None, *, from_external_bridge: bool = False) -> None:
         if not cand or cand in seen or cand not in DRUG_BY_INN_EN:
             return
         entry = DRUG_BY_INN_EN[cand]
         atc = (entry.atc_code or "").upper()
-        if any(atc.startswith(p) for p in _SPECIALIST_LOCKED_ATC_PREFIXES) and cand not in ("heparin", "enoxaparin", "remdesivir", "dolutegravir", "bictegravir", "doravirine"):
+        if (
+            not from_external_bridge
+            and any(atc.startswith(p) for p in _SPECIALIST_LOCKED_ATC_PREFIXES)
+            and cand not in ("heparin", "enoxaparin", "remdesivir", "dolutegravir", "bictegravir", "doravirine")
+        ):
             return
         cand_dup_ids = {cid for cid, _clbl in _dup_groups_for_drug(cand, atc, entry.inn_es)}
         verdict = evaluate_candidate_admissibility(
@@ -2670,7 +2713,7 @@ def _gather_candidate_substitutes(
                 trace_ledger.record(
                     source_inn_en=src_inn,
                     candidate_inn_en=cand,
-                    origin_lane="level_0_direct",
+                    origin_lane="level_1_portfolio" if from_external_bridge else "level_0_direct",
                     verdict=verdict,
                 )
             return
@@ -2681,6 +2724,14 @@ def _gather_candidate_substitutes(
             return
         seen.add(cand)
         candidates.append(cand)
+        if from_external_bridge:
+            ext_priority_inns.add(cand)
+
+    # 0. External Pascal Clínico / MBE Drawer 2nd-3rd-line escalation candidates FIRST (v2.56.0 · strictly G1-G4!)
+    if external_condition_lines:
+        norm_ext = normalize_external_condition_lines(external_condition_lines, active_inns, active_inns)
+        for ext_cand, _ext_ln in get_external_candidates_for_source(norm_ext, src_inn, active_inns):
+            _add(ext_cand, from_external_bridge=True)
 
     # 1. Explicit hospital 4-axis & enteral tube alternatives FIRST (ONLY for active patient strata!)
     if "enteral_tube_sng_peg" in (profile.nutritional_flags or []):
@@ -2693,17 +2744,42 @@ def _gather_candidate_substitutes(
 
     # 2. Cross-mechanism same-function groups (DHP vs non-DHP CCBs strictly separated!)
     group_ids = list(_FUNC_GROUPS_BY_INN.get(src_inn, []))
-    if "neuropathic_pain" in active_disease_codes and "neuropathic_pain" in group_ids:
+    # v2.56.0 (NP4 fix): When neuropathic_pain is active WITHOUT depression_anxiety, do NOT pull pure depression
+    # SSRIs (fluoxetine/fluvoxamine/vortioxetine) for SNRIs/TCAs — restrict to neuropathic_pain options!
+    if (
+        "neuropathic_pain" in active_disease_codes
+        and "depression_anxiety" not in active_disease_codes
+        and "neuropathic_pain" in group_ids
+        and "depression_anxiety" in group_ids
+    ):
+        group_ids = [g for g in group_ids if g != "depression_anxiety"]
+    elif "neuropathic_pain" in active_disease_codes and "neuropathic_pain" in group_ids:
         group_ids.sort(key=lambda g: 0 if g == "neuropathic_pain" else 1)
     for gid in group_ids:
         _, members = CROSS_MECHANISM_FUNCTION_GROUPS[gid]
         for m in members:
             _add(m)
-    # Cross-class antihypertensive fallback for RAAS blockers into DHP-CCBs / thiazides when state-contraindicated,
-    # OR strictly into DHP-CCBs (`amlodipine`/`lercanidipine`/`nifedipine`, NOT thiazides!) when an active systemic
-    # NSAID causes hemodynamic/renal antagonism (ALWAYS blocked in `hfref_four_pillars`!).
+    # v2.56.1 (HF4/AC3 fix): Non-DHP CCB (verapamil/diltiazem) rate-control escape -> cardioselective / HFrEF beta-blockers
+    if "ccb_non_dhp" in group_ids and (
+        "hfref_four_pillars" in cond_ids
+        or "af_nonvalvular" in cond_ids
+        or bool(active_inns & {"dabigatran", "apixaban", "rivaroxaban", "edoxaban", "digoxin", "amiodarone"})
+    ):
+        for bb_alt in ("bisoprolol", "metoprolol", "carvedilol"):
+            _add(bb_alt)
+    # v2.56.0 (DM4 fix): TZD (pioglitazone) contraindication escape in HFrEF/edema -> SGLT2i / DPP-4 / GLP-1
+    if src_inn == "pioglitazone":
+        for dm_alt in ("empagliflozin", "dapagliflozin", "linagliptin", "semaglutide", "dulaglutide", "sitagliptin"):
+            _add(dm_alt)
+    # Cross-class antihypertensive fallback for RAAS blockers:
+    # - In pregnancy (H3 fix): strictly prioritize gestational HTN standard (`nifedipine`, `labetalol`, `methyldopa`) and NEVER thiazides!
+    # - In non-pregnant state contraindication (AKI / hyperkalemia / ACEi angioedema): DHP-CCBs + thiazides (blocked in HFrEF!).
+    # - With active systemic NSAID: strictly DHP-CCBs (blocked in HFrEF!).
     if "raas_blockers" in group_ids and "hfref_four_pillars" not in cond_ids:
-        if _is_raas_contraindicated_by_state(profile):
+        if profile.pregnant:
+            for gest_alt in ("nifedipine", "labetalol", "methyldopa"):
+                _add(gest_alt)
+        elif _is_raas_contraindicated_by_state(profile):
             for fallback_gid in ("ccb_dhp", "thiazide_diuretics"):
                 _, fb_members = CROSS_MECHANISM_FUNCTION_GROUPS[fallback_gid]
                 for m in fb_members:
@@ -2727,29 +2803,30 @@ def _gather_candidate_substitutes(
             _add(ebm_inn)
 
     # 3. Fast ATC-4 structural peers (covers homogeneous single-mechanism ATC-4 classes across 1,170 INNs!)
-    # Guardrail (v2.46.0): restrict blind ATC-4 peer expansion to SAFE_HOMOGENEOUS_ATC4 (excluding C01BA/BC/BD,
-    # R01BA mirror decongestants, R03BB SAMA/LAMA, sotalol in C07AA, and lasmiditan in N02CC!).
+    # Guardrail (v2.46.0 + v2.56.0): restrict blind ATC-4 peer expansion to SAFE_HOMOGENEOUS_ATC4 (excluding
+    # sotalol in C07AA, lasmiditan in N02CC, ICU IV argatroban in B01AE, and non-steroidal finerenone in C03DA!).
     src_entry = DRUG_BY_INN_EN.get(src_inn)
     src_atc = (src_entry.atc_code or "").upper() if src_entry else ""
     if (
         len(src_atc) >= 5
         and src_atc[:5] in SAFE_HOMOGENEOUS_ATC4
         and src_inn not in _PROTECTED_ANCHOR_INNS
-        and src_inn not in ("sotalol", "lasmiditan", "codeine")
+        and src_inn not in ("sotalol", "lasmiditan", "codeine", "argatroban", "finerenone")
         and not src_atc.startswith("B01AC")
         and not any(src_atc.startswith(p) for p in _SPECIALIST_LOCKED_ATC_PREFIXES)
     ):
         atc4_map = _get_atc4_members()
         for peer in atc4_map.get(src_atc[:5], ()):
-            if peer in ("sotalol", "lasmiditan") and src_atc[:5] in ("C07AA", "N02CC"):
+            if peer in ("sotalol", "lasmiditan", "argatroban", "finerenone") and src_atc[:5] in ("C07AA", "N02CC", "B01AE", "C03DA"):
                 continue
             _add(peer)
 
-    # Prioritize local stocked/preferred arsenal + 34-country availability + clean-PK candidates (v2.49.0: cap 24 for viable universe!)
+    # Prioritize external Pascal Clínico lines + local stocked/preferred arsenal + 34-country availability + clean-PK candidates (cap 24)
     pref_set = preferred_local_inns or set()
     stock_set = stocked_local_inns or set()
     candidates.sort(
         key=lambda c: (
+            0 if c in ext_priority_inns else 1,
             0 if c in pref_set else (1 if c in stock_set else 2),
             -round(resolve_country_drug_availability(c, profile.country_iso2, profile.care_setting, excluded_inns)[0], 2),
             _formulary_maturity_rank(c),
@@ -3601,6 +3678,7 @@ def _simulate_drug_options(
     preferred_local_inns: set[str] | None = None,
     stocked_local_inns: set[str] | None = None,
     active_lens_id: ClinicalLensId = "bap_mbe_balanced",
+    external_condition_lines: list[ExternalConditionAlternativeLineInput] | None = None,
 ) -> list[SimulatedReplacementOption]:
     """Simulate all candidate replacements + non-swap adjustments for a single alert-generating drug."""
     src_inn = source_drug.inn_en
@@ -3609,6 +3687,12 @@ def _simulate_drug_options(
     other_drugs = [d for d in baseline_drugs if d.inn_en != src_inn]
     base_score = max(1, baseline_sim.counts.total_risk_score)
     excl_set = excluded_inns or set()
+
+    ext_line_by_cand: dict[str, Any] = {}
+    if external_condition_lines:
+        norm_ext_sim = normalize_external_condition_lines(external_condition_lines, active_inns, active_inns)
+        for ext_cand, ext_ln in get_external_candidates_for_source(norm_ext_sim, src_inn, active_inns):
+            ext_line_by_cand[ext_cand] = ext_ln
 
     options: list[SimulatedReplacementOption] = _build_non_swap_options(
         source_drug,
@@ -3633,6 +3717,7 @@ def _simulate_drug_options(
         trace_ledger=trace_ledger,
         preferred_local_inns=preferred_local_inns,
         stocked_local_inns=stocked_local_inns,
+        external_condition_lines=external_condition_lines,
     )
     scored_swaps: list[tuple[int, int, SimulatedReplacementOption]] = []
     country = COUNTRIES.get(profile.country_iso2.upper())
@@ -3843,6 +3928,18 @@ def _simulate_drug_options(
             tier = "not_recommended"
             badge = "No recomendada (persiste o empeora cruce)"
 
+        ext_ln_meta = ext_line_by_cand.get(cand_inn)
+        eff_badge = (
+            f"Puente Pascal Clínico · {ext_ln_meta.line_tier} · {badge}"
+            if (ext_ln_meta is not None and tier != "not_recommended")
+            else badge
+        )
+        eff_mbe_txt = (
+            f"{ext_ln_meta.line_label_es} ({ext_ln_meta.guideline_citation_es}). {mbe_txt}"
+            if ext_ln_meta is not None
+            else mbe_txt
+        )
+        eff_mbe_grade = ext_ln_meta.evidence_grade_es if ext_ln_meta is not None else mbe_grade
         opt = SimulatedReplacementOption(
             option_id=f"opt_swap:{src_inn}_to_{cand_inn}",
             action_type="switch_drug",
@@ -3857,17 +3954,17 @@ def _simulate_drug_options(
             replacement_drug_es=cand_es,
             title_es=f"Sustituir {src_es} por {cand_es}",
             suitability_tier=tier,  # type: ignore[arg-type]
-            suitability_badge_es=badge,
+            suitability_badge_es=eff_badge,
             risk_reduction_pct=red_pct,
             alerts_before=baseline_sim.counts,
             alerts_after=sim_after.counts,
             resolves_alerts_es=(eliminated or list(src_alerts_before))[:4] if score_diff > 0 else [],
             remaining_or_new_alerts_es=remaining_new,
             mechanism_basis_es=mech_txt,
-            mbe_guideline_basis_es=mbe_txt,
-            mbe_evidence_grade_es=mbe_grade,
+            mbe_guideline_basis_es=eff_mbe_txt,
+            mbe_evidence_grade_es=eff_mbe_grade,
             pgx_basis_es=pgx_txt,
-            support_pillar_tags=_compute_support_pillars(mbe_txt, pgx_txt, "switch_drug"),
+            support_pillar_tags=_compute_support_pillars(eff_mbe_txt, pgx_txt, "switch_drug"),
             patient_state_fit_es=state_fit_txt,
             local_formulary_note_es=_format_34country_access_badge(cand_inn, profile.country_iso2, country_lbl),
             suggested_timing_note_es=(
@@ -3884,11 +3981,18 @@ def _simulate_drug_options(
                 )
             ),
             monitoring_labs_es=mon_labs,
-            official_sources_es="FDA SPL · EMA EPAR · AEMPS CIMA · Guías MBE" + (" · CPIC" if pgx_txt else ""),
+            official_sources_es=(
+                f"{ext_ln_meta.guideline_citation_es} · FDA SPL · EMA EPAR · Guías MBE"
+                if ext_ln_meta is not None
+                else "FDA SPL · EMA EPAR · AEMPS CIMA · Guías MBE" + (" · CPIC" if pgx_txt else "")
+            ),
+            escalation_source="pascal_clinico_bridge" if ext_ln_meta is not None else None,
+            escalation_line_tier=ext_ln_meta.line_tier if ext_ln_meta is not None else None,
         )
         shift_pen = 32 if sh_status == "avoid_vulnerable_organ" else (16 if sh_status == "caution_monitor" else 0)
         form_pen = _formulary_maturity_rank(cand_inn) * 6
-        rank_key = sim_after.counts.total_risk_score + shift_pen + form_pen - mbe_bonus - (4 if cand_inn in _CLEAN_PK_PREFERENCE_INNS else 0)
+        ext_boost = 10 if (ext_ln_meta is not None and tier != "not_recommended") else 0
+        rank_key = sim_after.counts.total_risk_score + shift_pen + form_pen - mbe_bonus - ext_boost - (4 if cand_inn in _CLEAN_PK_PREFERENCE_INNS else 0)
         scored_swaps.append((rank_key, -red_pct, opt))
 
     scored_swaps.sort(key=lambda t: (t[0], t[1], _formulary_maturity_rank(t[2].replacement_drug_inn_en), t[2].replacement_drug_es or ""))
@@ -4933,6 +5037,7 @@ def _build_conflict_problems(
     baseline_exposures: dict[str, DrugExposureResult] | None = None,
     active_condition_ids: list[ClinicalConditionCode] | None = None,
     active_lens_id: ClinicalLensId = "bap_mbe_balanced",
+    external_condition_lines: list[ExternalConditionAlternativeLineInput] | None = None,
 ) -> tuple[list[ConflictProblemItem], dict[str, SimulatedReplacementOption], dict[str, str]]:
     """Build canonical Problem 1..N ledger with explanations, Guideline Dead-End Rescue, Layer-4 Pareto & Criterion-4 Audit Proofs."""
     drug_by_inn = {d.inn_en: d for d in baseline_drugs}
@@ -5393,26 +5498,35 @@ def _build_conflict_problems(
                     )
                 )
 
-        # Dead-End Guideline Rescue Escalation (v2.33.0 Two-Lane Budget):
-        # - Do NOT let `pause_temporary` suppress curated RAAS/MRA enabler ladders (`Patiromer`/`SZC`) or anchor rescues!
-        # - Lane-1 curated O(1) operators (add_enabler, formulation_switch, deprescribe, TMP E3, thresholds) NEVER starve even if rescue_budget_left == 0!
-        is_raas_or_anchor_conflict = touches_anchor or bool(
-            set(inns) & (_RENAL_PROTECTIVE_RAAS_INNS | {"spironolactone", "eplerenone", "finerenone"})
-        )
+        # Dead-End Guideline Rescue Escalation (v2.33.0 + v2.56.0):
+        # - Bare `pause_temporary` NEVER suppresses guideline rescue on ANY conflict (pausing is temporary, not a therapeutic line!).
+        # - Always invoke rescue when external Pascal Clínico lines explicitly target an involved drug not yet surfaced in `final_opts`!
         has_clean_non_monitor = any(
-            o.action_type != "monitor_keep"
-            and (not is_raas_or_anchor_conflict or o.action_type != "pause_temporary")
+            o.action_type not in ("monitor_keep", "pause_temporary")
             and o.preserves_pathology_coverage
             and (pid in o.resolves_problem_ids or o.resolution_status == "mitigated_by_protocol")
             for o in final_opts
         )
+        has_unsurfaced_ext_line = False
+        if external_condition_lines and inns:
+            existing_rep_inns = {o.replacement_drug_inn_en for o in final_opts if o.replacement_drug_inn_en}
+            norm_ext_p = normalize_external_condition_lines(
+                external_condition_lines, {d.inn_en for d in baseline_drugs}, set(inns)
+            )
+            for inv_i in inns:
+                for ext_c, _ in get_external_candidates_for_source(norm_ext_p, inv_i, {d.inn_en for d in baseline_drugs}):
+                    if ext_c not in existing_rep_inns:
+                        has_unsurfaced_ext_line = True
+                        break
+                if has_unsurfaced_ext_line:
+                    break
         is_dead_end_rescued = False
         dead_end_reason_code = None
         dead_end_banner_es = None
         target_mech_profile = None
         rescue_thresholds: list[str] = []
 
-        if (not has_clean_non_monitor or (bool(excl_set) and len(final_opts) <= 2)) and inns:
+        if (not has_clean_non_monitor or has_unsurfaced_ext_line or (bool(excl_set) and len(final_opts) <= 2)) and inns:
             has_severe_renal_r = profile.renal_status == "severe_ckd" or profile.renal_context in ("aki_unstable", "hemodialysis", "peritoneal_dialysis", "crrt")
             has_any_ckd_r = profile.has_known_ckd or profile.renal_context != "none"
             nutr_flags_r = set(profile.nutritional_flags or [])
@@ -5651,6 +5765,7 @@ def _build_conflict_problems(
                 local_access_badge_fn=lambda i_inn: _format_34country_access_badge(i_inn, profile.country_iso2, country_lbl),
                 active_condition_ids=active_conds,
                 organ_axis=rep_edge.organ_axis,
+                external_condition_lines=external_condition_lines,
             )
             rescue_budget_left = max(0, rescue_budget_left - rescue_out.evaluations_used)
             rescue_thresholds = list(rescue_out.monitoring_thresholds_es)
@@ -7139,6 +7254,9 @@ def _run_optimization_core(
         )
         return resp, drugs, None, [], {}, {}, biogeog, lang, sim_cache
 
+    rt_ctx = _OPT_RT_CACHES.get()
+    if rt_ctx is not None:
+        rt_ctx.declared_condition_ids = tuple(sorted(declared_cset))
     baseline_sim = _evaluate_regimen_snapshot(drugs, req.profile, biogeog, lang, sim_cache=sim_cache)
 
     # Compute conflict degree & score per active drug (deduplicating hyperedge spokes per problem_id!)
@@ -7249,6 +7367,7 @@ def _run_optimization_core(
             preferred_local_inns=preferred_local_inns,
             stocked_local_inns=stocked_local_inns,
             active_lens_id=req.decision_lens,
+            external_condition_lines=req.external_condition_lines,
         )
         drug_groups.append(
             AlertDrugOptimizationGroup(
@@ -7301,6 +7420,7 @@ def _run_optimization_core(
         baseline_exposures=baseline_exposures,
         active_condition_ids=effective_conds,
         active_lens_id=req.decision_lens,
+        external_condition_lines=req.external_condition_lines,
     )
     graph_explanation = _build_graph_explanation(
         problems=conflict_problems,
@@ -7554,6 +7674,65 @@ def _run_optimization_core(
         for i in sorted(relevant_shortage_inns)
     ]
 
+    # Build orthogonal MBE / Pascal Clínico Escalation Layer summary (v2.56.0 · 0 % PHI · No-SaMD)
+    norm_ext_summary = normalize_external_condition_lines(
+        req.external_condition_lines, {d.inn_en for d in drugs}, set(deg_by_inn.keys())
+    )
+    promoted_ext_ids: set[str] = set()
+    internal_esc_rows: list[tuple[str, str, str, str, str, Any]] = []
+    for p in conflict_problems:
+        for opt in (*p.options, *p.extended_viable_options):
+            if opt.escalation_source == "pascal_clinico_bridge" and opt.replacement_drug_inn_en:
+                for ln in norm_ext_summary:
+                    if opt.replacement_drug_inn_en in ln.required_inns_en:
+                        promoted_ext_ids.add(ln.line_id)
+            elif opt.escalation_source in ("internal_mbe_guideline", "curated_domain_ladder") and opt.replacement_drug_inn_en:
+                internal_esc_rows.append(
+                    (
+                        opt.source_drug_inn_en,
+                        opt.replacement_drug_inn_en,
+                        opt.escalation_line_tier or "2L",
+                        opt.title_es,
+                        opt.mbe_guideline_basis_es,
+                        opt.escalation_source,
+                    )
+                )
+    portfolio_ext_ids: set[str] = set()
+    if portfolio_opt is not None:
+        for pf in portfolio_opt.portfolios:
+            for tr in pf.transitions:
+                if tr.line_id.startswith("ext_pc:"):
+                    for ln in norm_ext_summary:
+                        if ln.line_id[:48] in tr.line_id:
+                            portfolio_ext_ids.add(ln.line_id)
+    matched_gids_esc: list[str] = []
+    for cid in effective_conds:
+        c_sp = CLINICAL_CONDITION_SPECS.get(cid)
+        if c_sp:
+            for g_i in c_sp.guideline_ids:
+                if g_i not in matched_gids_esc:
+                    matched_gids_esc.append(g_i)
+    for dc in active_disease_codes:
+        for g_i in _DISEASE_TO_GUIDELINE_IDS.get(dc, ()):
+            if g_i not in matched_gids_esc:
+                matched_gids_esc.append(g_i)
+    has_dead_end_or_passive = bool(
+        mus_dead_end_count > 0
+        or (
+            default_full_bundle is not None
+            and default_full_bundle.problems_actively_resolved_count == 0
+            and default_full_bundle.total_problems_count > 0
+        )
+    )
+    mbe_escalation_summary = build_mbe_escalation_layer_summary(
+        norm_external_lines=norm_ext_summary,
+        promoted_external_line_ids=promoted_ext_ids,
+        portfolio_external_line_ids=portfolio_ext_ids,
+        internal_escalations=internal_esc_rows,
+        matched_guideline_ids=matched_gids_esc,
+        has_dead_end_or_passive=has_dead_end_or_passive,
+    )
+
     resp = RegimenOptimizeResponse(
         lang=lang,
         alert_drug_count=len(drug_groups),
@@ -7584,6 +7763,7 @@ def _run_optimization_core(
         available_lenses=get_available_lens_descriptors(),
         adr_tolerability_before=evaluate_adr_tolerability_clusters([d.inn_en for d in drugs], req.profile),
         clinician_anchor_inns=sorted(clinician_anchors),
+        mbe_escalation_layer=mbe_escalation_summary,
     )
     return resp, drugs, baseline_sim, conflict_problems, option_by_id, group_by_inn, biogeog, lang, sim_cache
 

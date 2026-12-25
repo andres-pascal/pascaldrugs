@@ -122,9 +122,17 @@ def _passes_unary_hard_constraints(
     )
     has_any_ckd = profile.has_known_ckd or profile.renal_context != "none"
     nutr_flags = set(profile.nutritional_flags or [])
-    from app.engine.admissibility_gate import compute_blocked_by_state, is_allergy_blocked_for_inn
+    from app.engine.admissibility_gate import (
+        compute_blocked_by_state,
+        evaluate_candidate_admissibility,
+        is_allergy_blocked_for_inn,
+    )
 
     blocked_state = compute_blocked_by_state(profile)
+    is_hfref_hydral_isdn_combo = (
+        {"hydralazine", "isosorbide dinitrate"}.issubset(line.required_inns)
+        and "hfref_four_pillars" in cond_set
+    )
 
     for inn in line.required_inns:
         if inn not in DRUG_BY_INN_EN:
@@ -139,6 +147,36 @@ def _passes_unary_hard_constraints(
                 return False
             # H2-state: 4-axis patient state constraints (Child B/C, AKI, HD, QTc, NPO, etc.)
             if inn in blocked_state:
+                return False
+            # Unified G1–G4 admissibility check (pediatrics, pregnancy/thiazide, lactation, outpatient route, beers, renal metabolites!)
+            # Note: skip H3 inside evaluate_candidate_admissibility ONLY for `hydralazine` inside the validated
+            # 2-drug atomic A-HeFT combo `{hydralazine, isosorbide dinitrate}` (still checked against cirrhosis below!).
+            conds_for_gate = (
+                [c for c in active_condition_ids if c != "hfref_four_pillars"]
+                if (is_hfref_hydral_isdn_combo and inn == "hydralazine")
+                else active_condition_ids
+            )
+            # IDSA/NIH PINETREE protocol: 3-day outpatient IV infusion center Remdesivir for covid19_high_risk_outpatient
+            profile_for_gate = (
+                profile.model_copy(update={"care_setting": "outpatient_complex"})
+                if (line.condition_id == "covid19_high_risk_outpatient" and inn == "remdesivir" and profile.care_setting == "outpatient")
+                else profile
+            )
+            verdict = evaluate_candidate_admissibility(
+                source_inn=next(iter(sorted(baseline_inns)), ""),
+                candidate_inn=inn,
+                profile=profile_for_gate,
+                active_inns=baseline_inns,
+                active_condition_ids=conds_for_gate,
+                excluded_inns=excluded_inns,
+                action_type="add_enabler" if line.is_enabler_addon else "switch_drug",
+                require_or_equivalence=False,
+                require_local_available=False,
+                check_class_ddi_partners=False,
+                blocked_by_state_precomputed=blocked_state,
+                allow_enabler_role=line.is_enabler_addon,
+            )
+            if not verdict.admissible:
                 return False
         # H2: Tensor clinical restrictions (active renal metabolites, slow titration in hospital/acute, NPO oral)
         t = infer_mechanistic_tensor(inn)
@@ -156,11 +194,16 @@ def _passes_unary_hard_constraints(
             if "npo_fasting" in nutr_flags and inn in ("linagliptin", "metformin", "empagliflozin", "dapagliflozin"):
                 return False
         # H3b: HardDiseaseContraindication per-drug check against every active condition
+        conds_for_h3 = (
+            [c for c in active_condition_ids if c != "hfref_four_pillars"]
+            if (is_hfref_hydral_isdn_combo and inn == "hydralazine")
+            else active_condition_ids
+        )
         for src_inn in sorted(baseline_inns):
             blocked, _ = check_hard_disease_contraindication(
                 candidate_inn=inn,
                 action_type="add_enabler" if line.is_enabler_addon else "switch_drug",
-                active_condition_ids=active_condition_ids,
+                active_condition_ids=conds_for_h3,
                 source_inn=src_inn,
             )
             if blocked:
@@ -306,10 +349,11 @@ def _build_problem_slots(
     cond_set = set(active_condition_ids)
     allergy_blob = " ".join(str(a).lower() for a in (profile.allergies or []))
 
-    # Group atomic catalog lines + ephemeral v2.3 Pascal Clínico external lines by problem_key
+    # Group ephemeral v2.3 Pascal Clínico external lines FIRST, then built-in atomic catalog lines,
+    # so `claimed_inns` from built-in lines NEVER silently swallows an explicit external Pascal Clínico line!
     ext_atomic = _convert_external_condition_lines(external_condition_lines, active_inns, conflict_inns)
     lines_by_pk: dict[str, list[AtomicTherapeuticLine]] = collections.defaultdict(list)
-    for ln in (*ATOMIC_THERAPEUTIC_LINES, *ext_atomic):
+    for ln in (*ext_atomic, *ATOMIC_THERAPEUTIC_LINES):
         lines_by_pk[ln.problem_key].append(ln)
 
     claimed_inns: set[str] = set()
@@ -694,16 +738,15 @@ def run_portfolio_line_optimization(
 
         pleiotropic_shared = sorted([inn for inn, cnt in inn_counts.items() if cnt >= 2])
         counts_after = eval_regimen_inns_fn(resulting_inns)
-        # Never surface a portfolio that increases allergies, organ_contra, major DDIs, duplications, or critical 4-axis traps
-        if (
-            counts_after.allergies > baseline_counts.allergies
-            or counts_after.organ_contra > baseline_counts.organ_contra
-            or counts_after.duplications > baseline_counts.duplications
-            or counts_after.major_ddi > baseline_counts.major_ddi
-            or counts_after.hospital_4axis_critical > baseline_counts.hospital_4axis_critical
-        ):
-            continue
-        if counts_after.total_risk_score >= baseline_counts.total_risk_score:
+        # Unified Gate G5 post-simulation verification (allergies, organ_contra, duplications, PGx, 4-axis critical, major DDI, risk drop)
+        from app.engine.admissibility_gate import verify_post_simulation_admissibility
+
+        ok_g5, _vetos_g5 = verify_post_simulation_admissibility(
+            counts_before=baseline_counts,
+            counts_after=counts_after,
+            require_strict_risk_drop=True,
+        )
+        if not ok_g5 or counts_after.major_ddi > baseline_counts.major_ddi:
             continue
 
         red_pct = max(0, min(100, round(100 * (baseline_counts.total_risk_score - counts_after.total_risk_score) / base_risk)))

@@ -108,12 +108,15 @@ def test_gate41_frontend_anchor_ui_lens_consistency_and_version_2550() -> None:
     uni_src = (FRONTEND / "src" / "lib" / "viableUniverse.ts").read_text(encoding="utf-8")
     assert "committedActionBySource" in uni_src
 
-    assert settings.app_version == "2.55.0"
+    ver = settings.app_version
+    ver_tuple = tuple(int(x) for x in ver.split(".")[:3])
+    assert ver_tuple >= (2, 55, 0), f"Unexpected version regression: {ver}"
     pkg = json.loads((FRONTEND / "package.json").read_text(encoding="utf-8"))
-    assert pkg["version"] == "2.55.0"
+    assert pkg["version"] == ver
     brand_src = (FRONTEND / "src" / "lib" / "brand.ts").read_text(encoding="utf-8")
-    assert 'APP_VERSION = "2.55.0"' in brand_src
+    assert f'APP_VERSION = "{ver}"' in brand_src
     sw_src = (FRONTEND / "public" / "sw.js").read_text(encoding="utf-8")
-    assert 'CACHE_NAME = "pascal-shell-v2550"' in sw_src
+    compact = ver.replace(".", "")
+    assert f'CACHE_NAME = "pascal-shell-v{compact}"' in sw_src
     cap_src = (FRONTEND / "capacitor.config.ts").read_text(encoding="utf-8")
-    assert "v2.55.0" in cap_src
+    assert f"v{ver}" in cap_src

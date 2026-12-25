@@ -4799,6 +4799,8 @@ export default function HomePage() {
                               agreedPlan={agreedPlan}
                               onChangePlan={setAgreedPlan}
                               externalConditionLines={externalConditionLines}
+                              pascalDxDiseaseId={pascalDxBanner?.diseaseId || null}
+                              pascalDxDiseaseNameEs={pascalDxBanner?.diseaseNameEs || null}
                               isProActive={isProActive}
                               isCurrentRunPreset={isCurrentRunPreset}
                               externalOptimizerLaunchTick={optimizerLaunchTick}

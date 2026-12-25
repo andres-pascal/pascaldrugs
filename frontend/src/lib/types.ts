@@ -2521,6 +2521,8 @@ export interface SimulatedReplacementOption {
   mechanistic_footprint_es?: string;
   smpc_tolerability_badge_es?: string | null;
   transition_pk_protocol?: TransitionPkProtocol | null;
+  escalation_source?: MbeEscalationSourceKind | null;
+  escalation_line_tier?: string | null;
 }
 
 export interface AlertDrugOptimizationGroup {
@@ -2781,6 +2783,8 @@ export interface ProblemResolutionOption {
   mechanistic_footprint_es?: string;
   smpc_tolerability_badge_es?: string | null;
   transition_pk_protocol?: TransitionPkProtocol | null;
+  escalation_source?: MbeEscalationSourceKind | null;
+  escalation_line_tier?: string | null;
 }
 
 export interface ConflictProblemItem {
@@ -3007,6 +3011,41 @@ export interface PortfolioOptimizationSummary {
   portfolios: PortfolioLineCandidate[];
 }
 
+export type MbeEscalationSourceKind =
+  | "pascal_clinico_bridge"
+  | "internal_mbe_guideline"
+  | "curated_domain_ladder";
+
+export type MbeEscalationItemStatus =
+  | "promoted_to_graph"
+  | "available_in_portfolio"
+  | "vetoed_by_safety_gate";
+
+export interface MbeEscalationSummaryItem {
+  escalation_id: string;
+  source_kind: MbeEscalationSourceKind;
+  status: MbeEscalationItemStatus;
+  line_tier: string;
+  title_es: string;
+  from_inns_en: string[];
+  from_display_es: string[];
+  to_inns_en: string[];
+  to_display_es: string[];
+  guideline_citation_es: string;
+  evidence_grade_es: string;
+  safety_note_es: string;
+}
+
+export interface MbeEscalationLayerSummary {
+  activated: boolean;
+  external_bridge_lines_received: number;
+  external_bridge_lines_promoted_to_graph: number;
+  internal_mbe_escalations_promoted: number;
+  matched_guideline_ids: string[];
+  available_escalation_items: MbeEscalationSummaryItem[];
+  headline_es: string;
+}
+
 export interface SuppressedCandidateTraceItem {
   source_inn_en: string;
   candidate_inn_en: string;
@@ -3053,6 +3092,7 @@ export interface RegimenOptimizeResponse {
   available_lenses?: ClinicalLensDescriptor[];
   adr_tolerability_before?: AdrTolerabilityClusterProfile | null;
   clinician_anchor_inns?: string[];
+  mbe_escalation_layer?: MbeEscalationLayerSummary | null;
   no_samd_notice_es: string;
 }
 

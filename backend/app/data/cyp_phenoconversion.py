@@ -1707,8 +1707,8 @@ def _apply_v2210_pgx_phenoconversion_backfill() -> None:
         EnzymeRoleSpec(
             SLCO1B1_CANONICAL,
             "substrate",
-            "major",
-            note_es="Captación hepática parcial vía OATP1B1 (SLCO1B1) además de CYP2C9.",
+            "minor",
+            note_es="Captación hepática parcial menor vía OATP1B1 (SLCO1B1; metabolismo predominante CYP2C9 — estatina preferida a dosis acotada con ciclosporina según AHA/ESC).",
         ),
     )
     _append_role_if_missing(

@@ -2482,6 +2482,18 @@ class SimulatedAlertCounts(BaseModel):
     acb_total: int = 0
 
 
+MbeEscalationSourceKind = Literal[
+    "pascal_clinico_bridge",
+    "internal_mbe_guideline",
+    "curated_domain_ladder",
+]
+MbeEscalationItemStatus = Literal[
+    "promoted_to_graph",
+    "available_in_portfolio",
+    "vetoed_by_safety_gate",
+]
+
+
 class SimulatedReplacementOption(BaseModel):
     option_id: str
     action_type: OptimizerActionKind
@@ -2535,6 +2547,8 @@ class SimulatedReplacementOption(BaseModel):
     mechanistic_footprint_es: str = ""
     smpc_tolerability_badge_es: str | None = None
     transition_pk_protocol: TransitionPkProtocol | None = None
+    escalation_source: MbeEscalationSourceKind | None = None
+    escalation_line_tier: str | None = None
 
 
 class AlertDrugOptimizationGroup(BaseModel):
@@ -2718,6 +2732,8 @@ class ProblemResolutionOption(BaseModel):
     mechanistic_footprint_es: str = ""
     smpc_tolerability_badge_es: str | None = None
     transition_pk_protocol: TransitionPkProtocol | None = None
+    escalation_source: MbeEscalationSourceKind | None = None
+    escalation_line_tier: str | None = None
 
 
 class MusConstraintItem(BaseModel):
@@ -3032,6 +3048,35 @@ class PortfolioOptimizationSummary(BaseModel):
     portfolios: list[PortfolioLineCandidate] = Field(default_factory=list)
 
 
+class MbeEscalationSummaryItem(BaseModel):
+    """Single 2nd/3rd-line MBE or Pascal Clínico escalation line evaluated for the current regimen (0% PHI · No-SaMD)."""
+
+    escalation_id: str
+    source_kind: MbeEscalationSourceKind
+    status: MbeEscalationItemStatus
+    line_tier: str = "2L"
+    title_es: str
+    from_inns_en: list[str] = Field(default_factory=list)
+    from_display_es: list[str] = Field(default_factory=list)
+    to_inns_en: list[str] = Field(default_factory=list)
+    to_display_es: list[str] = Field(default_factory=list)
+    guideline_citation_es: str = ""
+    evidence_grade_es: str = ""
+    safety_note_es: str = ""
+
+
+class MbeEscalationLayerSummary(BaseModel):
+    """Orthogonal MBE / Pascal Clínico Escalation Layer summary attached to RegimenOptimizeResponse (0% PHI · No-SaMD)."""
+
+    activated: bool = False
+    external_bridge_lines_received: int = 0
+    external_bridge_lines_promoted_to_graph: int = 0
+    internal_mbe_escalations_promoted: int = 0
+    matched_guideline_ids: list[str] = Field(default_factory=list)
+    available_escalation_items: list[MbeEscalationSummaryItem] = Field(default_factory=list)
+    headline_es: str = ""
+
+
 class SuppressedCandidateTraceItem(BaseModel):
     """FDA Non-Device CDS Criterion-4 audit trace explaining WHY a candidate was vetoed by the Single Admissibility Gate."""
 
@@ -3081,6 +3126,7 @@ class RegimenOptimizeResponse(BaseModel):
     available_lenses: list[ClinicalLensDescriptor] = Field(default_factory=list)
     adr_tolerability_before: AdrTolerabilityClusterProfile | None = None
     clinician_anchor_inns: list[str] = Field(default_factory=list)
+    mbe_escalation_layer: MbeEscalationLayerSummary | None = None
     no_samd_notice_es: str = (
         "Simulación farmacológica comparativa basada en fichas técnicas oficiales, guías MBE y grafo multicapa "
         "(No-SaMD · 0 % PHI). No sustituye el criterio del médico tratante ni la conciliación clínica individual."

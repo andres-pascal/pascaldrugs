@@ -11,6 +11,7 @@ import {
   CheckCircle2,
   ChevronDown,
   ChevronUp,
+  Compass,
   Dna,
   FlaskConical,
   GitBranch,
@@ -38,6 +39,8 @@ import {
   ViableUniverseDrawer,
 } from "@/components/GraphEvidencePyramidGuide";
 import { GraphResolutionSummaryCard } from "@/components/GraphResolutionSummaryCard";
+import { MbeEscalationDrawer } from "@/components/MbeEscalationDrawer";
+import { DeadEndRescueThreeCornerCard } from "@/components/DeadEndRescueThreeCornerCard";
 import {
   hasSeenGraphTutorial,
   markGraphTutorialSeen,
@@ -101,6 +104,9 @@ interface RegimenOptimizerModalProps {
   initialVerifyError?: string | null;
   /** Optional v2.3 alternative therapeutic lines transmitted statelessly by Pascal Clínico (0% PHI). */
   externalConditionLines?: ExternalConditionAlternativeLineInput[];
+  /** Optional stateless disease ID & label from Pascal Clínico for bidirectional return payload (0% PHI). */
+  pascalDxDiseaseId?: string | null;
+  pascalDxDiseaseNameEs?: string | null;
 }
 
 function buildDefaultSelectionMapFromResult(res: RegimenOptimizeResponse): Record<string, string> {
@@ -1368,6 +1374,8 @@ export function RegimenOptimizerModal({
   initialResult = null,
   initialVerifyError = null,
   externalConditionLines = [],
+  pascalDxDiseaseId = null,
+  pascalDxDiseaseNameEs = null,
 }: RegimenOptimizerModalProps) {
   const [selectedDiseaseCodes, setSelectedDiseaseCodes] = useState<string[]>([]);
   const [selectedConditionCodes, setSelectedConditionCodes] = useState<ClinicalConditionCode[]>(() =>
@@ -1439,7 +1447,23 @@ export function RegimenOptimizerModal({
   const [universeExpandedByPid, setUniverseExpandedByPid] = useState<Record<string, boolean>>({});
   const [perDrugUniverseExpanded, setPerDrugUniverseExpanded] = useState(false);
   const [voiDismissed, setVoiDismissed] = useState(false);
-  const [portfolioOpen, setPortfolioOpen] = useState(true);
+  const [portfolioOpen, setPortfolioOpen] = useState(() =>
+    Boolean(initialResult || externalConditionLines.length > 0),
+  );
+  const [drawerExternalLines, setDrawerExternalLines] = useState<ExternalConditionAlternativeLineInput[]>([]);
+  const [mbeDrawerOpen, setMbeDrawerOpen] = useState(false);
+  const [mbeDrawerFocusDrug, setMbeDrawerFocusDrug] = useState<string | null>(null);
+
+  const mergedExternalLines = useMemo(() => {
+    const byId = new Map<string, ExternalConditionAlternativeLineInput>();
+    for (const ln of externalConditionLines) {
+      byId.set(ln.line_id, ln);
+    }
+    for (const ln of drawerExternalLines) {
+      byId.set(ln.line_id, ln);
+    }
+    return Array.from(byId.values()).slice(0, 12);
+  }, [externalConditionLines, drawerExternalLines]);
 
   // Auto-open Graph & BAP Evidence Pyramid tutorial once on first real visit (1-click skippable for emergencies)
   useEffect(() => {
@@ -1482,6 +1506,9 @@ export function RegimenOptimizerModal({
     setCrossedOutInns([]);
     setCrossedOutDisplayMap({});
     setClinicianAnchorInns([]);
+    setDrawerExternalLines([]);
+    setMbeDrawerOpen(false);
+    setMbeDrawerFocusDrug(null);
     setUniverseExpandedByPid({});
     setPerDrugUniverseExpanded(false);
     setActiveLensId("bap_mbe_balanced");
@@ -1517,6 +1544,7 @@ export function RegimenOptimizerModal({
       selectedDiseaseCodes.length === 0 &&
       excludedCandidateInns.length === 0 &&
       clinicianAnchorInns.length === 0 &&
+      drawerExternalLines.length === 0 &&
       sameInitialConds &&
       !hasLocalOverlay
     ) {
@@ -1541,7 +1569,7 @@ export function RegimenOptimizerModal({
         undefined,
         declaredPayload,
         localFormulary,
-        externalConditionLines,
+        mergedExternalLines,
         "bap_mbe_balanced",
         clinicianAnchorInns,
       ),
@@ -1549,6 +1577,12 @@ export function RegimenOptimizerModal({
     )
       .then((res) => {
         setResult(res);
+        if (
+          (res.portfolio_optimization?.external_lines_evaluated_count ?? 0) > 0 ||
+          (res.mus_dead_end_count ?? 0) > 0
+        ) {
+          setPortfolioOpen(true);
+        }
         const defMap = buildDefaultSelectionMap(res);
         setDraftSelections(defMap);
         setVerifiedBundle(res.default_full_bundle || null);
@@ -1583,7 +1617,8 @@ export function RegimenOptimizerModal({
     excludedCandidateInns,
     clinicianAnchorInns,
     localFormulary,
-    externalConditionLines,
+    mergedExternalLines,
+    drawerExternalLines.length,
     buildDefaultSelectionMap,
     initialResult,
   ]);
@@ -1608,7 +1643,7 @@ export function RegimenOptimizerModal({
           draftSelections,
           declaredPayload,
           localFormulary,
-          externalConditionLines,
+          mergedExternalLines,
           activeLensId,
           clinicianAnchorInns,
         ),
@@ -1643,11 +1678,45 @@ export function RegimenOptimizerModal({
     excludedCandidateInns,
     clinicianAnchorInns,
     localFormulary,
-    externalConditionLines,
+    mergedExternalLines,
     draftSelections,
     activeLensId,
     verifyRetryTick,
   ]);
+
+  const handleOpenMbeDrawer = (focusDrugInn?: string | null) => {
+    setMbeDrawerFocusDrug(focusDrugInn || null);
+    setMbeDrawerOpen(true);
+  };
+
+  const handleSimulateEscalationLine = (line: ExternalConditionAlternativeLineInput) => {
+    setDrawerExternalLines((prev) => {
+      const next = prev.filter((x) => x.line_id !== line.line_id);
+      return [...next, line].slice(-12);
+    });
+    setMbeDrawerOpen(false);
+  };
+
+  const handleRemoveEscalationLine = (lineId: string) => {
+    setDrawerExternalLines((prev) => prev.filter((x) => x.line_id !== lineId));
+  };
+
+  const handleImportPascalDxLines = (
+    lines: ExternalConditionAlternativeLineInput[],
+    condCodes: ClinicalConditionCode[],
+  ) => {
+    if (lines.length > 0) {
+      setDrawerExternalLines((prev) => {
+        const map = new Map<string, ExternalConditionAlternativeLineInput>();
+        for (const x of prev) map.set(x.line_id, x);
+        for (const x of lines) map.set(x.line_id, x);
+        return Array.from(map.values()).slice(-12);
+      });
+    }
+    if (condCodes.length > 0) {
+      setSelectedConditionCodes((prev) => Array.from(new Set([...prev, ...condCodes])));
+    }
+  };
 
   const toggleClinicianAnchor = (innEn: string) => {
     const clean = innEn.trim().toLowerCase();
@@ -2170,6 +2239,26 @@ export function RegimenOptimizerModal({
                 </button>
                 <button
                   type="button"
+                  onClick={() => handleOpenMbeDrawer(null)}
+                  data-testid="open-mbe-escalation-drawer-btn"
+                  className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-extrabold ring-1 transition ${
+                    mergedExternalLines.length > 0 || (result.mus_dead_end_count ?? 0) > 0
+                      ? "bg-indigo-800 text-white ring-indigo-700 hover:bg-indigo-900"
+                      : "bg-white text-indigo-950 ring-indigo-300 hover:bg-indigo-50"
+                  }`}
+                >
+                  <Compass className="h-3.5 w-3.5" />
+                  Guías MBE / Pascal Clínico
+                  {(mergedExternalLines.length > 0 || (result.mus_dead_end_count ?? 0) > 0) && (
+                    <span className="rounded-full bg-amber-300 px-1.5 text-[10px] font-extrabold text-indigo-950">
+                      {mergedExternalLines.length > 0
+                        ? `${mergedExternalLines.length}L`
+                        : `${result.mus_dead_end_count} callejón`}
+                    </span>
+                  )}
+                </button>
+                <button
+                  type="button"
                   onClick={() => setContextDrawerOpen((v) => !v)}
                   className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-bold ring-1 transition ${
                     contextDrawerOpen || excludedCandidateInns.length > 0 || selectedDiseaseCodes.length > 0
@@ -2687,6 +2776,47 @@ export function RegimenOptimizerModal({
                 </section>
               )}
 
+              {/* CAPA DE ESCALADA MBE / PASCAL CLÍNICO (Ola 3 · v2.57.0 · Ortogonal a BAP-Rx y Pirámide I-IV) */}
+              {result.mbe_escalation_layer?.activated && (
+                <section
+                  aria-label="Capa de Escalada por Guías MBE y Pascal Clínico"
+                  data-testid="mbe-escalation-layer-banner"
+                  className="flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-indigo-300 bg-gradient-to-r from-indigo-50/90 via-white to-teal-50/70 px-4 py-2.5 shadow-2xs"
+                >
+                  <div className="flex items-start gap-2.5">
+                    <Compass className="mt-0.5 h-4 w-4 shrink-0 text-indigo-800" aria-hidden="true" />
+                    <div className="space-y-0.5">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="text-xs font-extrabold text-indigo-950">
+                          Capa de Escalada MBE / Pascal Clínico
+                        </span>
+                        {result.mbe_escalation_layer.external_bridge_lines_promoted_to_graph > 0 && (
+                          <span className="rounded-full bg-indigo-900 px-2 py-0.5 text-[10px] font-extrabold text-white">
+                            {result.mbe_escalation_layer.external_bridge_lines_promoted_to_graph} línea(s) de Pascal Clínico en Grafo
+                          </span>
+                        )}
+                        {result.mbe_escalation_layer.internal_mbe_escalations_promoted > 0 && (
+                          <span className="rounded-full bg-teal-100 px-2 py-0.5 text-[10px] font-extrabold text-teal-950">
+                            {result.mbe_escalation_layer.internal_mbe_escalations_promoted} escalada(s) MBE 2.ª–3.ª línea
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-[11px] font-medium text-slate-700">
+                        {result.mbe_escalation_layer.headline_es}
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => handleOpenMbeDrawer(null)}
+                    className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-indigo-800 px-3 py-1.5 text-[11px] font-extrabold text-white shadow-2xs hover:bg-indigo-900"
+                  >
+                    <Compass className="h-3.5 w-3.5" />
+                    Explorar 32 Guías MBE / Clínico
+                  </button>
+                </section>
+              )}
+
               {/* PIEZA B (Ola 2): Level-1 Joint Disease-Line Portfolio Panel (AND/OR Multi-Drug + 34-Country Access + 5D Pareto) */}
               {result.portfolio_optimization && result.portfolio_optimization.portfolios.length > 0 && (
                 <section
@@ -2798,16 +2928,44 @@ export function RegimenOptimizerModal({
                               </div>
                             ))}
                           </div>
-                          <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-1.5 text-[10.5px] text-slate-600">
-                            <span>
-                              <strong className="text-slate-800">Esquema resultante:</strong>{" "}
-                              {pf.resulting_regimen_display_es.join(" + ")}
-                            </span>
-                            {pf.pleiotropic_shared_inns_en.length > 0 && (
-                              <span className="rounded bg-emerald-50 px-1.5 py-0.5 font-bold text-emerald-900">
-                                Cobertura pleiotrópica: {pf.pleiotropic_shared_inns_en.join(", ")}
+                          <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-2 text-[10.5px] text-slate-600">
+                            <div className="space-y-0.5">
+                              <span>
+                                <strong className="text-slate-800">Esquema resultante:</strong>{" "}
+                                {pf.resulting_regimen_display_es.join(" + ")}
                               </span>
-                            )}
+                              {pf.pleiotropic_shared_inns_en.length > 0 && (
+                                <div>
+                                  <span className="rounded bg-emerald-50 px-1.5 py-0.5 font-bold text-emerald-900">
+                                    Cobertura pleiotrópica: {pf.pleiotropic_shared_inns_en.join(", ")}
+                                  </span>
+                                </div>
+                              )}
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const synthLines: ExternalConditionAlternativeLineInput[] = pf.transitions
+                                  .filter((tr) => tr.transition_kind !== "keep_line" && tr.to_inns_en.length > 0)
+                                  .map((tr) => ({
+                                    line_id: `pf_sim_${tr.line_id}`.slice(0, 64),
+                                    line_tier: tr.line_tier,
+                                    line_label_es: tr.line_label_es.slice(0, 160),
+                                    required_inns_en: tr.to_inns_en.slice(0, 6),
+                                    replaces_inns_en: tr.from_inns_en.slice(0, 8),
+                                    guideline_citation_es: tr.guideline_citation_es.slice(0, 160),
+                                    evidence_grade_es: tr.evidence_grade_es.slice(0, 80),
+                                    is_enabler_addon: tr.transition_kind === "add_enabler",
+                                    monitoring_thresholds_es: tr.monitoring_thresholds_es.slice(0, 4),
+                                  }));
+                                if (synthLines.length > 0) {
+                                  handleImportPascalDxLines(synthLines, []);
+                                }
+                              }}
+                              className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-teal-800 px-2.5 py-1.5 text-[10.5px] font-extrabold text-white shadow-2xs hover:bg-teal-900"
+                            >
+                              ⚡ Simular línea en Grafo
+                            </button>
                           </div>
                         </div>
                       ))}
@@ -3853,194 +4011,33 @@ export function RegimenOptimizerModal({
                             onRestoreDrug={restoreCrossedOutDrug}
                           />
 
-                          {/* PIEZA C (Ola 3 · v2.35.0): Level-2 Validated Functional Family x Local Availability Fallback (Strictly E2 · Never confused with Level-1 MBE!) */}
-                          {(prob.level2_family_fallback?.length ?? 0) > 0 && (
-                            <div
-                              data-testid="level2-family-local-band"
-                              className="space-y-2 rounded-xl border-2 border-sky-300 bg-sky-50/65 p-3 text-[11px] text-sky-950"
-                            >
-                              <div className="flex flex-wrap items-center justify-between gap-1.5">
-                                <span className="font-extrabold text-sky-950">
-                                  🧭 Nivel 2 · Respaldo por Familia Funcional Validada × Disponibilidad Local
-                                </span>
-                                <span className="rounded-full bg-sky-200 px-2 py-0.5 text-[9.5px] font-extrabold text-sky-950">
-                                  E2 · Mecanística (No equivale a guía MBE)
-                                </span>
-                              </div>
-                              <p className="text-[10.5px] font-semibold text-sky-900">
-                                Aproximación farmacológica filtrada por conservación de diana (τ ≥ 0,60), vía compatible con el entorno y acceso local. Verificar indicación aprobada y ficha técnica antes de conciliar.
-                              </p>
-                              <div className="space-y-1.5">
-                                {(prob.level2_family_fallback || []).map((cand) => (
-                                  <div
-                                    key={`l2:${prob.problem_id}:${cand.inn_en}`}
-                                    className="rounded-lg border border-sky-200 bg-white p-2.5 shadow-2xs"
-                                  >
-                                    <div className="flex flex-wrap items-start justify-between gap-2">
-                                      <div className="space-y-0.5">
-                                        <div className="flex flex-wrap items-center gap-1.5">
-                                          <span className="text-xs font-extrabold text-slate-950">
-                                            {cand.display_es}
-                                          </span>
-                                          <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-extrabold text-emerald-950">
-                                            −{cand.risk_reduction_pct} % riesgo en simulación
-                                          </span>
-                                          <span className="rounded-full bg-sky-100 px-2 py-0.5 text-[10px] font-bold text-sky-900">
-                                            {cand.conservation_band_es}
-                                          </span>
-                                          <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-700">
-                                            {cand.route_class_es}
-                                          </span>
-                                        </div>
-                                        <div className="text-[10.5px] text-slate-700">
-                                          <strong>Familia validada:</strong> {cand.family_label_es}
-                                          {cand.bridge_rationale_es ? ` · Puente: ${cand.bridge_rationale_es}` : ""}
-                                        </div>
-                                        <div className="text-[10.5px] font-semibold text-teal-900">
-                                          🏥 {cand.availability_badge_es}
-                                          {cand.formulation_note_es ? ` — ${cand.formulation_note_es}` : ""}
-                                        </div>
-                                        <div className="text-[10px] text-amber-900">
-                                          ⚠️ {cand.non_guideline_notice_es} {cand.smpc_verification_note_es}
-                                        </div>
-                                      </div>
-                                      <button
-                                        type="button"
-                                        onClick={() => {
-                                          setExcludedDisplayMap((prev) => ({ ...prev, [cand.inn_en]: cand.display_es }));
-                                          setLocalFormulary((prev) => markDrugUnavailableLocally(prev, cand.inn_en));
-                                        }}
-                                        className="inline-flex shrink-0 items-center gap-1 rounded-md bg-white px-2 py-1 text-[10px] font-extrabold text-sky-950 ring-1 ring-sky-300 hover:bg-sky-100"
-                                      >
-                                        <Ban className="h-3 w-3" />
-                                        No disponible aquí
-                                      </button>
-                                    </div>
-                                  </div>
-                                ))}
-                              </div>
-                            </div>
-                          )}
-
-                          {/* PIEZA C (Ola 3 · v2.35.0): Level-3 QuickXplain MUS Certificate + MCS Repair Levers + 3-Corner Dead-End Pareto Frontier */}
-                          {prob.mus_certificate && (
-                            <div
-                              data-testid="level3-mus-certificate"
-                              className="space-y-2 rounded-xl border-2 border-rose-300 bg-rose-50/60 p-3 text-[11px] text-rose-950"
-                            >
-                              <div className="flex flex-wrap items-center justify-between gap-1.5">
-                                <span className="font-extrabold text-rose-950">
-                                  🔒 Nivel 3 · Certificado de Callejón Sin Salida (QuickXplain MUS)
-                                </span>
-                                <span className="rounded-full bg-rose-200 px-2 py-0.5 text-[9.5px] font-extrabold text-rose-950">
-                                  {prob.mus_certificate.mus_constraints.length} restricción(es) en choque · {prob.mus_certificate.solver_runtime_ms.toFixed(1)} ms
-                                </span>
-                              </div>
-                              <p className="font-semibold text-rose-900">{prob.mus_certificate.headline_es}</p>
-                              <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
-                                {prob.mus_certificate.mus_constraints.map((mc) => (
-                                  <div
-                                    key={mc.constraint_id}
-                                    className="rounded-lg border border-rose-200 bg-white/95 px-2.5 py-1.5 text-[10.5px]"
-                                  >
-                                    <div className="flex items-center gap-1.5 font-extrabold text-rose-950">
-                                      <span className="rounded bg-rose-700 px-1.5 py-0.5 text-[9.5px] text-white">
-                                        {mc.category_code}
-                                      </span>
-                                      <span>{mc.label_es}</span>
-                                    </div>
-                                    <p className="mt-0.5 text-[10px] text-slate-700">{mc.explanation_es}</p>
-                                  </div>
-                                ))}
-                              </div>
-
-                              {prob.mus_certificate.mcs_levers.length > 0 && (
-                                <div className="rounded-lg border border-amber-200 bg-amber-50/80 px-2.5 py-2 text-[10.5px] text-amber-950">
-                                  <div className="font-extrabold text-amber-950">
-                                    Palancas de desbloqueo (Cortes Mínimos MCS):
-                                  </div>
-                                  <ul className="mt-1 list-disc space-y-0.5 pl-4">
-                                    {prob.mus_certificate.mcs_levers.map((lv) => (
-                                      <li key={lv.lever_id}>
-                                        <strong>{lv.action_label_es}</strong> — {lv.unlocks_hint_es}
-                                      </li>
-                                    ))}
-                                  </ul>
-                                </div>
-                              )}
-
-                              {/* 3-Corner Dead-End Pareto Frontier */}
-                              {prob.three_corner_pareto && (
-                                <div className="grid grid-cols-1 gap-2 pt-1 md:grid-cols-3">
-                                  <div className="rounded-lg border border-emerald-200 bg-emerald-50/80 p-2 text-[10.5px] text-emerald-950">
-                                    <div className="font-extrabold text-emerald-900">
-                                      Esquina A · Ideal MBE (gestión de acceso)
-                                    </div>
-                                    <p className="mt-0.5">{prob.three_corner_pareto.corner_a_ideal_guideline_es}</p>
-                                  </div>
-                                  <div className="rounded-lg border border-sky-200 bg-sky-50/80 p-2 text-[10.5px] text-sky-950">
-                                    <div className="font-extrabold text-sky-900">
-                                      Esquina B · Mejor respaldo local (Nivel 2)
-                                    </div>
-                                    <p className="mt-0.5">{prob.three_corner_pareto.corner_b_summary_es}</p>
-                                  </div>
-                                  <div className="rounded-lg border border-rose-200 bg-white/95 p-2 text-[10.5px] text-rose-950">
-                                    <div className="font-extrabold text-rose-900">
-                                      Esquina C · Protocolo + Especialista (Nivel 3)
-                                    </div>
-                                    <p className="mt-0.5">{prob.three_corner_pareto.corner_c_irreducible_protocol_es}</p>
-                                    <p className="mt-1 font-semibold text-indigo-900">
-                                      {prob.three_corner_pareto.corner_c_specialist_referral_es}
-                                    </p>
-                                  </div>
-                                </div>
-                              )}
-                            </div>
-                          )}
-
-                          {/* E3 Target Mechanistic Profile Card when scarcity or multi-organ constraints exhaust direct options */}
-                          {prob.target_mechanistic_profile && (
-                            <div className="rounded-xl border border-amber-300 bg-amber-50/75 p-3 text-[11px] text-amber-950 space-y-1">
-                              <div className="flex flex-wrap items-center justify-between gap-1.5">
-                                <span className="font-extrabold text-amber-950">
-                                  🎯 Perfil mecanístico objetivo (sin alternativa directa disponible)
-                                </span>
-                                <span className="rounded-full bg-amber-200 px-2 py-0.5 text-[9.5px] font-extrabold text-amber-950">
-                                  E3 · Orientación mecanística
-                                </span>
-                              </div>
-                              <div>
-                                <strong>Objetivo terapéutico:</strong> {prob.target_mechanistic_profile.therapeutic_goal_es}
-                              </div>
-                              {prob.target_mechanistic_profile.required_mechanisms_es.length > 0 && (
-                                <div>
-                                  <strong>Mecanismo buscado:</strong>{" "}
-                                  {prob.target_mechanistic_profile.required_mechanisms_es.join(" · ")}
-                                </div>
-                              )}
-                              {prob.target_mechanistic_profile.excluded_pathways_es.length > 0 && (
-                                <div>
-                                  <strong>Vías a evitar:</strong>{" "}
-                                  {prob.target_mechanistic_profile.excluded_pathways_es.join(" · ")}
-                                </div>
-                              )}
-                              {prob.target_mechanistic_profile.example_reference_inns_es.length > 0 && (
-                                <div>
-                                  <strong>Moléculas de referencia en guías:</strong>{" "}
-                                  {prob.target_mechanistic_profile.example_reference_inns_es.join(", ")}
-                                </div>
-                              )}
-                              {prob.target_mechanistic_profile.guideline_basis_es && (
-                                <div>
-                                  <strong>Respaldo de guías:</strong>{" "}
-                                  {prob.target_mechanistic_profile.guideline_basis_es}
-                                </div>
-                              )}
-                              <div className="text-[10px] text-amber-900/90">
-                                {prob.target_mechanistic_profile.no_samd_disclaimer_es}
-                              </div>
-                            </div>
-                          )}
+                          {/* PIEZA C (Ola 3 · v2.57.0): Compact Actionable 3-Corner Dead-End Rescue Card (A: MBE/E3, B: Local L2, C: MUS/MCS) */}
+                          <DeadEndRescueThreeCornerCard
+                            problem={prob}
+                            primarySourceInn={
+                              prob.involved_drug_inns_en.find((i) => !prob.protected_anchor_inns_en.includes(i)) ||
+                              prob.involved_drug_inns_en[0] ||
+                              ""
+                            }
+                            primarySourceLabelEs={
+                              prob.involved_drugs_es[
+                                Math.max(
+                                  0,
+                                  prob.involved_drug_inns_en.findIndex(
+                                    (i) => !prob.protected_anchor_inns_en.includes(i),
+                                  ),
+                                )
+                              ] ||
+                              prob.involved_drugs_es[0] ||
+                              ""
+                            }
+                            onOpenMbeDrawer={handleOpenMbeDrawer}
+                            onSimulateCandidateInGraph={handleSimulateEscalationLine}
+                            onMarkLocalUnavailable={(innEn, displayEs) => {
+                              setExcludedDisplayMap((prev) => ({ ...prev, [innEn]: displayEs }));
+                              setLocalFormulary((prev) => markDrugUnavailableLocally(prev, innEn));
+                            }}
+                          />
 
                           {/* Criterion-4 Transparency: Families evaluated & candidates ruled out in live simulation (e.g. P-CABs vs Erythromycin CYP3A4) */}
                           {(() => {
@@ -4616,6 +4613,30 @@ export function RegimenOptimizerModal({
           </div>
         </div>
       </div>
+
+      <MbeEscalationDrawer
+        open={mbeDrawerOpen}
+        onClose={() => setMbeDrawerOpen(false)}
+        data={data}
+        result={result}
+        activeExternalLines={mergedExternalLines}
+        activeConditionCodes={selectedConditionCodes}
+        focusDrugInn={mbeDrawerFocusDrug}
+        pascalDxDiseaseId={pascalDxDiseaseId}
+        pascalDxDiseaseNameEs={pascalDxDiseaseNameEs}
+        reconciledInnsEn={
+          verifiedBundle?.resulting_regimen_inns_en ||
+          (data.drugs || []).filter((d) => d.drug.resolved).map((d) => d.drug.inn_en)
+        }
+        onSimulateEscalationLine={handleSimulateEscalationLine}
+        onRemoveEscalationLine={handleRemoveEscalationLine}
+        onToggleConditionCode={(code) =>
+          setSelectedConditionCodes((prev) =>
+            prev.includes(code) ? prev.filter((c) => c !== code) : [...prev, code],
+          )
+        }
+        onImportPascalDxLines={handleImportPascalDxLines}
+      />
 
       <GraphOptimizerTutorialModal
         open={graphTutorialOpen}

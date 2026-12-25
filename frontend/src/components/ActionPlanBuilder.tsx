@@ -124,6 +124,8 @@ interface ActionPlanBuilderProps {
   onJumpToSchedule?: () => void;
   onOpenPgxModal?: (tab?: "upload" | "raw_dna" | "paste" | "guided", gene?: string) => void;
   externalConditionLines?: ExternalConditionAlternativeLineInput[];
+  pascalDxDiseaseId?: string | null;
+  pascalDxDiseaseNameEs?: string | null;
   isProActive?: boolean;
   isCurrentRunPreset?: boolean;
   externalOptimizerLaunchTick?: number;
@@ -215,6 +217,8 @@ export function ActionPlanBuilder({
   onJumpToSchedule,
   onOpenPgxModal,
   externalConditionLines = [],
+  pascalDxDiseaseId = null,
+  pascalDxDiseaseNameEs = null,
   isProActive = false,
   isCurrentRunPreset = false,
   externalOptimizerLaunchTick = 0,
@@ -2306,6 +2310,8 @@ export function ActionPlanBuilder({
         onApplyGraphPath={handleApplyOptimizerGraphPath}
         onApplyBundle={handleApplyOptimizerBundle}
         externalConditionLines={externalConditionLines}
+        pascalDxDiseaseId={pascalDxDiseaseId}
+        pascalDxDiseaseNameEs={pascalDxDiseaseNameEs}
       />
 
       <div className="grid gap-4 lg:grid-cols-3">

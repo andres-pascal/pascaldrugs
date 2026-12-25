@@ -2548,12 +2548,13 @@ def _eval_nutritional_route_axis(
                     ad_det = _tr(lang, f"Durante ayuno NPO o procedimientos con contraste/inestabilidad, revisar pausa temporal de {nm} para evitar acidosis o hipoglucemia.", f"During NPO fasting or acute procedures, review holding {nm} temporarily to avoid acidosis or dysglycemia.", f"Durante jejum NPO ou procedimentos, avaliar pausa temporária de {nm}.")
                     ad_act = _tr(lang, "Valorar pausa temporal durante NPO y monitorizar glucemia capilar cada 4–6 h.", "Review temporary NPO hold and monitor capillary glucose every 4–6 h.", "Avaliar pausa temporária em NPO e monitorar glicemia capilar a cada 4–6 h.")
                     ad_mon = ["Glucemia capilar c/4–6 h en NPO"]
+                is_basal_insulin = inn in ("insulin glargine", "insulin degludec", "insulin detemir", "insulin isophane")
                 _add_finding(
                     findings,
                     HospitalSafetyFinding(
                         finding_id=f"hosp:nutrition:npo_antidiab:{inn}",
                         axis="nutritional_route",
-                        severity="critical" if (is_glp1 or is_sglt2_or_su) else "major",
+                        severity="critical" if (is_glp1 or is_sglt2_or_su) else ("moderate" if is_basal_insulin else "major"),
                         trigger_flags=["npo_fasting"],
                         drug_inn_en=inn,
                         drug_inn_es=nm,

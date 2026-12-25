@@ -41,6 +41,7 @@ from app.engine.pharmacological_equation import (
 from app.schemas import (
     DeadEndReasonCode,
     ClinicalConditionCode,
+    ExternalConditionAlternativeLineInput,
     NormalizedDrug,
     PatientProfileInput,
     ProblemResolutionOption,
@@ -125,6 +126,7 @@ def run_dead_end_rescue(
     local_access_badge_fn: Callable[[str], str] | None = None,
     active_condition_ids: list[ClinicalConditionCode] | None = None,
     organ_axis: str = "general",
+    external_condition_lines: list[ExternalConditionAlternativeLineInput] | None = None,
 ) -> DeadEndRescueOutcome:
     """Execute bounded multi-operator Guideline Rescue Ladder for a dead-end problem."""
     reason_code, banner_es = classify_dead_end_reason(
@@ -314,8 +316,58 @@ def run_dead_end_rescue(
                 confirmed_formulation_code=confirmed_form_code,  # type: ignore[arg-type]
                 preserves_pathology_coverage=cov_rep.all_essential_covered,
                 pathology_coverage_warning_es=cov_rep.abandoned_warnings_es[0] if cov_rep.abandoned_warnings_es else None,
+                escalation_source=sim_opt.escalation_source,
+                escalation_line_tier=sim_opt.escalation_line_tier,
             )
         )
+
+    # 0. External Pascal Clínico / MBE Drawer 2nd-3rd-line escalations FIRST (v2.56.0: cures split-brain!)
+    # Runs BEFORE curated ladders and generic fallback so explicit Pascal Clínico lines directly rescue
+    # dead-ends in the main Graph (strictly gated through G1-G5 via make_swap_opt_fn + pathology coverage!).
+    if external_condition_lines:
+        from app.engine.guideline_escalation_layer import (
+            get_external_candidates_for_source,
+            normalize_external_condition_lines,
+        )
+
+        norm_ext = normalize_external_condition_lines(external_condition_lines, active_inns, set(involved_inns))
+        for inv_inn in involved_inns:
+            src_d_ext = drug_by_inn.get(inv_inn)
+            if src_d_ext is None:
+                continue
+            for ext_cand, ext_ln in get_external_candidates_for_source(norm_ext, inv_inn, active_inns):
+                if len(rescued_prob_opts) >= 6:
+                    break
+                if ext_cand in excluded_candidate_inns or ext_cand in active_inns:
+                    continue
+                is_hard_blocked, _ = check_hard_disease_contraindication(
+                    candidate_inn=ext_cand,
+                    action_type="switch_drug",
+                    active_condition_ids=cond_ids,
+                    source_inn=inv_inn,
+                )
+                if is_hard_blocked:
+                    continue
+                cand_es = DRUG_BY_INN_EN[ext_cand].inn_es.split(" (")[0].strip() if ext_cand in DRUG_BY_INN_EN else ext_cand
+                src_es_ext = src_d_ext.inn_es.split(" (")[0].strip()
+                sim_o = make_swap_opt_fn(
+                    src_d_ext,
+                    ext_cand,
+                    ext_ln.guideline_citation_es,
+                    f"Escalada Pascal Clínico ({ext_ln.line_tier}): sustituir {src_es_ext} por {cand_es}",
+                )
+                if sim_o:
+                    sim_o.escalation_source = "pascal_clinico_bridge"
+                    sim_o.escalation_line_tier = ext_ln.line_tier
+                    sim_o.suitability_badge_es = f"Puente Pascal Clínico · {ext_ln.line_tier}"
+                    sim_o.mbe_evidence_grade_es = ext_ln.evidence_grade_es
+                    _register_candidate(
+                        sim_o,
+                        "guideline_escalation",
+                        ext_ln.monitoring_thresholds_es
+                        or ("Confirmar transición terapéutica según línea de Pascal Clínico y ficha técnica oficial",),
+                        charge_budget=False,
+                    )
 
     # 1. Execute Curated Guideline Rescue Ladders with STRICT `(target_inn in ladder.trigger_inns, pillar)` binding!
     for ladder in ladders:
@@ -428,6 +480,8 @@ def run_dead_end_rescue(
                     continue
                 sim_o = make_swap_opt_fn(swap_target_drug, step.candidate_inn_en, step.guideline_citation_es, step.title_es)
                 if sim_o:
+                    sim_o.escalation_source = "curated_domain_ladder"
+                    sim_o.escalation_line_tier = "2L"
                     _register_candidate(
                         sim_o,
                         "guideline_escalation",
@@ -435,17 +489,18 @@ def run_dead_end_rescue(
                         charge_budget=True,
                     )
 
-    # 2. Pillar-strict fallback across non-cross-cutting guidelines if curated ladders yielded <2 viable rescues
-    if len(rescued_prob_opts) < 2 and len(baseline_drugs) <= 18 and primary_profile_drug is not None and evals_used < budget_remaining:
+    # 2. 2nd/3rd-line-FIRST OR-strict escalation across the 32 MBE guidelines (v2.56.0: no >18-drug shutoff!)
+    if len(rescued_prob_opts) < 2 and primary_profile_drug is not None and evals_used < budget_remaining:
         if not _is_anchor(primary_profile_drug.inn_en):
             fallback_cands = lookup_generic_guideline_escalation_inns(
                 source_inn_en=primary_profile_drug.inn_en,
                 active_disease_codes=active_disease_codes,
                 disease_to_gids=disease_to_gids,
-                max_candidates=min(5, max(1, budget_remaining - evals_used)),
+                max_candidates=min(6, max(1, budget_remaining - evals_used)),
+                active_condition_ids=cond_ids,
             )
             for cand_inn, _gid, line_ctx in fallback_cands:
-                if evals_used >= budget_remaining or len(rescued_prob_opts) >= 3:
+                if evals_used >= budget_remaining or len(rescued_prob_opts) >= 4:
                     break
                 t_fc = infer_mechanistic_tensor(cand_inn)
                 if t_fc.therapeutic_entity_role != "standalone_active":
@@ -484,6 +539,8 @@ def run_dead_end_rescue(
                     f"Rescate por guía ({line_ctx.split(' — ')[0]}): sustituir {src_es} por {cand_es}",
                 )
                 if sim_o:
+                    sim_o.escalation_source = "internal_mbe_guideline"
+                    sim_o.escalation_line_tier = "2L"
                     _register_candidate(
                         sim_o,
                         "guideline_escalation",

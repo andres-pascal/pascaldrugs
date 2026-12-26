@@ -8,12 +8,14 @@ import {
   AlertTriangle,
   ArrowLeft,
   ArrowRight,
+  Check,
   CheckCircle2,
   ChevronDown,
   ChevronUp,
   Clock,
   ExternalLink,
   FileText,
+  Info,
   Layers,
   Pill,
   Plus,
@@ -32,15 +34,44 @@ import { analyzeMedications, optimizeRegimen, searchDrugs } from "@/lib/api";
 import { APP_VERSION, IS_NATIVE_SHELL } from "@/lib/brand";
 import { detectInitialCountry } from "@/lib/countryDetect";
 import { shareNativeDocumentFile } from "@/lib/nativeBridge";
+import {
+  evaluatePosologyAlerts,
+  FREQUENCY_OPTIONS,
+  POSOLOGY_UNITS,
+  sortWeekdays,
+  TIME_OF_DAY_OPTIONS,
+  WEEKDAY_FULL_ES,
+} from "@/lib/posologySafety";
+import {
+  buildFullPatientNote,
+  buildHydratedPatientDraftRows,
+  buildScheduleSlotForFrequency,
+  draftRowsToAgreedPosologies,
+  FLEXIBLE_TIME_FREQS,
+  formatDoseTextClean,
+  formatDraftRowPosologyLine,
+  getFrequencyLabelEs,
+  QUICK_DRAFT_DURATION_PILLS,
+  QUICK_DRAFT_MEAL_CHIPS,
+  type PatientDraftRow,
+} from "@/lib/quickDraftPosology";
 import { filterAndRecrownProblemOptions } from "@/lib/viableUniverse";
 import type {
+  AgreedDrugPosology,
   AnalyzeResponse,
   ClinicalLensId,
+  DrugPosologyReference,
   DrugSearchItem,
   GraphResolutionStep,
   PatientProfileInput,
+  PosologyAlert,
+  PosologyFrequencyCode,
+  PosologyTimeOfDay,
+  PosologyUnit,
+  PosologyWeekdayCode,
   PregnancyTrimester,
   RegimenOptimizeResponse,
+  TypicalRegimenItem,
 } from "@/lib/types";
 
 const QUICK_EXAMPLES: { label: string; drugs: string[]; note: string }[] = [
@@ -74,7 +105,7 @@ const LENS_OPTIONS: { id: ClinicalLensId; label: string; short: string }[] = [
   { id: "low_ram_tolerability", label: "Menor Carga RAM", short: "💊 Menor RAM" },
 ];
 
-const FREQUENCY_PRESETS = [
+export const FREQUENCY_PRESETS = [
   "Cada 24 horas (1 vez/día)",
   "Cada 12 horas (2 veces/día)",
   "Cada 8 horas (3 veces/día)",
@@ -106,19 +137,12 @@ interface DraftChangeItem {
   accepted: boolean;
 }
 
-interface PatientDraftRow {
-  id: string;
-  drugEs: string;
-  drugInnEn: string;
-  statusTag: "mantener" | "nuevo_cambio";
-  doseText: string;
-  frequencyEs: string;
-  scheduleSlotEs: string;
-  foodInstructionEs: string;
-  durationEs: string;
-  patientNoteEs: string;
-  doNotCrush: boolean;
-}
+const DRAFT_WEEKDAYS: PosologyWeekdayCode[] = ["L", "M", "X", "J", "V", "S", "D"];
+const DRAFT_WEEKDAY_PRESETS: Array<{ label: string; days: PosologyWeekdayCode[] }> = [
+  { label: "L · X · V", days: ["L", "X", "V"] },
+  { label: "M · J · S", days: ["M", "J", "S"] },
+  { label: "L – V", days: ["L", "M", "X", "J", "V"] },
+];
 
 function splitPastedMeds(raw: string): string[] {
   return raw
@@ -183,6 +207,8 @@ export function QuickRadarClient() {
   const [draftLoading, setDraftLoading] = useState(false);
   const [draftChanges, setDraftChanges] = useState<DraftChangeItem[]>([]);
   const [draftRows, setDraftRows] = useState<PatientDraftRow[]>([]);
+  const [draftAnalysis, setDraftAnalysis] = useState<AnalyzeResponse | null>(null);
+  const [draftPosologyRefs, setDraftPosologyRefs] = useState<Record<string, DrugPosologyReference>>({});
   const [draftRedFlags, setDraftRedFlags] = useState<string[]>([]);
   const [draftGeneralNote, setDraftGeneralNote] = useState("");
   const [draftClinicianName, setDraftClinicianName] = useState("");
@@ -507,64 +533,15 @@ export function QuickRadarClient() {
       }
     }
 
-    // 4. Hydrate editable rows from targetAnalysis.daily_schedule + drug practical tips
-    const tipsByInn = new Map<string, string[]>();
-    for (const d of targetAnalysis.drugs || []) {
-      tipsByInn.set(d.drug.inn_en.toLowerCase(), d.practical_tips_es || []);
-    }
+    // 4. Hydrate structured posology + reference doses + multi-slot schedule + complete patient recommendations
+    const { rows: builtRows, refsByInn } = buildHydratedPatientDraftRows({
+      targetAnalysis,
+      newSwapInns,
+      flags: { isOlderFrail, hasCkd, hasCirrhosis, isPregnant },
+    });
 
-    const slotByInn = new Map<
-      string,
-      {
-        slotLabel: string;
-        timeHint: string;
-        foodEs: string;
-        freqEs: string;
-        durEs: string;
-        recEs: string;
-        doNotCrush: boolean;
-      }
-    >();
-    for (const slot of targetAnalysis.daily_schedule?.slots || []) {
-      for (const it of slot.items || []) {
-        const key = it.drug_inn_en.toLowerCase();
-        if (!slotByInn.has(key)) {
-          slotByInn.set(key, {
-            slotLabel: slot.label_es,
-            timeHint: (it.suggested_times_es && it.suggested_times_es[0]) || slot.suggested_time_es,
-            foodEs: it.food_instruction_es || "Con o sin comidas",
-            freqEs: it.frequency_label_es || "Cada 24 horas (1 vez/día)",
-            durEs: it.duration_label_es || (it.is_chronic ? "Tratamiento crónico / continuo" : "Hasta próximo control médico"),
-            recEs: it.recommendation_es || (tipsByInn.get(key)?.[0] ?? ""),
-            doNotCrush: Boolean(it.do_not_crush),
-          });
-        }
-      }
-    }
-
-    const builtRows: PatientDraftRow[] = [];
-    const seenRowInns = new Set<string>();
-    for (const d of targetAnalysis.drugs || []) {
-      const innLow = d.drug.inn_en.toLowerCase();
-      if (seenRowInns.has(innLow)) continue;
-      seenRowInns.add(innLow);
-      const sInfo = slotByInn.get(innLow);
-      const tipFallback = tipsByInn.get(innLow)?.[0] || "Tomar siempre a la misma hora y no suspender sin indicación médica.";
-      builtRows.push({
-        id: `row:${innLow}`,
-        drugEs: d.drug.inn_es,
-        drugInnEn: innLow,
-        statusTag: newSwapInns.has(innLow) ? "nuevo_cambio" : "mantener",
-        doseText: d.drug.raw_dose_text || "",
-        frequencyEs: sInfo?.freqEs || "Cada 24 horas (1 vez/día)",
-        scheduleSlotEs: sInfo ? `${sInfo.slotLabel} (${sInfo.timeHint})` : "Mañana / Desayuno (08:00)",
-        foodInstructionEs: sInfo?.foodEs || "Con o sin comidas",
-        durationEs: sInfo?.durEs || "Tratamiento crónico / continuo",
-        patientNoteEs: sInfo?.recEs || tipFallback,
-        doNotCrush: Boolean(sInfo?.doNotCrush),
-      });
-    }
-
+    setDraftAnalysis(targetAnalysis);
+    setDraftPosologyRefs(refsByInn);
     setDraftRows(builtRows);
     setDraftRedFlags((targetAnalysis.red_flag_checklist_es || []).slice(0, 5));
     const spacingNotes = [
@@ -580,8 +557,117 @@ export function QuickRadarClient() {
   }
 
   function updateDraftRow(id: string, patch: Partial<PatientDraftRow>) {
-    setDraftRows((prev) => prev.map((r) => (r.id === id ? { ...r, ...patch } : r)));
+    setDraftRows((prev) =>
+      prev.map((r) => {
+        if (r.id !== id) return r;
+        const next: PatientDraftRow = { ...r, ...patch };
+        if (patch.doseValue !== undefined || patch.doseUnit !== undefined) {
+          next.doseText = formatDoseTextClean(next.doseValue, next.doseUnit);
+        }
+        return next;
+      }),
+    );
   }
+
+  function applyTypicalRegimenToDraftRow(row: PatientDraftRow, reg: TypicalRegimenItem) {
+    const nextFreq = reg.frequency_code as PosologyFrequencyCode;
+    const nextTimeOfDay: PosologyTimeOfDay =
+      nextFreq === "q24h_fasting" ? "fasting" : nextFreq === "q24h_pm" ? "pm" : row.timeOfDay || "am";
+    const nextDurDays = reg.duration_days_hint ?? row.durationDays;
+    const nextDurEs =
+      nextDurDays != null && nextDurDays > 0
+        ? `${nextDurDays} días`
+        : row.durationEs || "Tratamiento crónico / continuo";
+    const nextSlot = buildScheduleSlotForFrequency({
+      frequencyCode: nextFreq,
+      timeOfDay: nextTimeOfDay,
+      weekdays: row.weekdays,
+      weeklyDay: row.weeklyDay,
+      isHospitalIvOnly: row.isHospitalIvOnly,
+    });
+    const nextNote = reg.note_es
+      ? buildFullPatientNote([row.patientNoteEs, reg.note_es])
+      : row.patientNoteEs;
+    updateDraftRow(row.id, {
+      doseValue: reg.dose_value,
+      rawDoseInput: String(reg.dose_value),
+      doseUnit: reg.unit as PosologyUnit,
+      doseOrigin: "smpc_reference",
+      selectedRegimenId: reg.regimen_id,
+      frequencyCode: nextFreq,
+      frequencyEs: getFrequencyLabelEs(nextFreq),
+      timeOfDay: nextTimeOfDay,
+      scheduleSlotEs: nextSlot,
+      durationDays: nextDurDays,
+      durationEs: nextDurEs,
+      patientNoteEs: nextNote,
+    });
+  }
+
+  function applyPosologyAlertPatchToDraftRow(row: PatientDraftRow, patch: Partial<AgreedDrugPosology>) {
+    const nextDose = patch.dose_value !== undefined ? patch.dose_value : row.doseValue;
+    const nextUnit = (patch.dose_unit as PosologyUnit) || row.doseUnit;
+    const nextFreq = (patch.frequency_code as PosologyFrequencyCode) || row.frequencyCode;
+    const nextDurDays = patch.duration_days !== undefined ? patch.duration_days : row.durationDays;
+    const nextWeekdays = patch.weekdays ? sortWeekdays(patch.weekdays) : row.weekdays;
+    const nextWeeklyDay = (patch.weekly_day as PosologyWeekdayCode) || row.weeklyDay;
+    const nextTimeOfDay = (patch.time_of_day as PosologyTimeOfDay) || row.timeOfDay;
+    updateDraftRow(row.id, {
+      doseValue: nextDose,
+      rawDoseInput: nextDose != null ? String(nextDose) : row.rawDoseInput,
+      doseUnit: nextUnit,
+      doseOrigin: "manual",
+      frequencyCode: nextFreq,
+      frequencyEs: getFrequencyLabelEs(nextFreq),
+      weekdays: nextWeekdays,
+      weeklyDay: nextWeeklyDay,
+      timeOfDay: nextTimeOfDay,
+      scheduleSlotEs: buildScheduleSlotForFrequency({
+        frequencyCode: nextFreq,
+        timeOfDay: nextTimeOfDay,
+        weekdays: nextWeekdays,
+        weeklyDay: nextWeeklyDay,
+        isHospitalIvOnly: row.isHospitalIvOnly,
+      }),
+      durationDays: nextDurDays,
+      durationEs: nextDurDays != null && nextDurDays > 0 ? `${nextDurDays} días` : "Tratamiento crónico / continuo",
+    });
+  }
+
+  const draftPosologyAlerts = useMemo<PosologyAlert[]>(() => {
+    if (!draftOpen || !draftAnalysis || draftRows.length === 0) return [];
+    return evaluatePosologyAlerts(
+      draftRowsToAgreedPosologies(draftRows),
+      draftAnalysis,
+      draftPosologyRefs,
+    );
+  }, [draftOpen, draftAnalysis, draftRows, draftPosologyRefs]);
+
+  const globalDraftPosologyAlerts = useMemo(
+    () =>
+      draftPosologyAlerts.filter(
+        (a) =>
+          a.rule_id === "DUPLICATE_INGREDIENT_DAILY_SUM" ||
+          a.rule_id === "SAME_CLASS_DUPLICATE_POSOLOGY",
+      ),
+    [draftPosologyAlerts],
+  );
+
+  const draftPosologyAlertsByInn = useMemo(() => {
+    const map: Record<string, PosologyAlert[]> = {};
+    for (const a of draftPosologyAlerts) {
+      if (
+        a.rule_id === "DUPLICATE_INGREDIENT_DAILY_SUM" ||
+        a.rule_id === "SAME_CLASS_DUPLICATE_POSOLOGY"
+      ) {
+        continue;
+      }
+      const k = a.drug_inn_en.toLowerCase();
+      if (!map[k]) map[k] = [];
+      map[k].push(a);
+    }
+    return map;
+  }, [draftPosologyAlerts]);
 
   function toggleDraftChange(changeId: string) {
     const next = draftChanges.map((c) => (c.id === changeId ? { ...c, accepted: !c.accepted } : c));
@@ -1002,123 +1088,548 @@ export function QuickRadarClient() {
                   </div>
                 )}
 
-                {/* Editable per-medication patient schedule & guidance cards */}
+                {/* Editable per-medication patient schedule, SmPC posology & guidance cards */}
                 <div className="space-y-2.5">
-                  <div className="text-xs font-extrabold text-slate-900">
-                    2. Indicaciones de uso por medicamento (dosis opcional, frecuencia, horario, comidas y duración):
+                  <div>
+                    <div className="text-xs font-extrabold text-slate-900">
+                      2. Indicaciones de uso y posología por medicamento (dosis de ficha técnica, frecuencia, horario, comidas y duración):
+                    </div>
+                    <p className="mt-0.5 text-[11px] text-slate-600">
+                      <strong>Orientativo de ficha técnica (No-SaMD · 0 % PHI):</strong> dosis y recomendaciones precargadas según perfil activo. Toca un chip de ficha técnica para cambiar pauta o edita cualquier campo; validación de topes y alertas en 0 ms.
+                    </p>
                   </div>
-                  <div className="space-y-2.5">
-                    {draftRows.map((row) => (
-                      <div
-                        key={row.id}
-                        className="rounded-xl border border-slate-200 bg-slate-50/60 p-3 text-xs space-y-2.5"
-                      >
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <div className="flex items-center gap-2">
-                            <Pill className="h-4 w-4 text-teal-700" aria-hidden="true" />
-                            <span className="text-sm font-extrabold text-slate-950">{row.drugEs}</span>
-                            <span
-                              className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold ${
-                                row.statusTag === "nuevo_cambio"
-                                  ? "bg-teal-100 text-teal-900"
-                                  : "bg-slate-200 text-slate-800"
-                              }`}
-                            >
-                              {row.statusTag === "nuevo_cambio" ? "Cambio propuesto" : "Continúa"}
-                            </span>
-                            {row.doNotCrush && (
-                              <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-950">
-                                No triturar
-                              </span>
-                            )}
+
+                  {/* Global cross-drug posology safety alerts (cumulative paracetamol, dual NSAIDs/anticoagulants) */}
+                  {globalDraftPosologyAlerts.map((alert) => (
+                    <div
+                      key={alert.alert_id}
+                      role={alert.severity === "critical" ? "alert" : "status"}
+                      className={`rounded-xl border-2 p-3 text-xs ${
+                        alert.severity === "critical"
+                          ? "border-rose-600 bg-rose-50 text-rose-950"
+                          : "border-amber-400 bg-amber-50 text-amber-950"
+                      }`}
+                    >
+                      <div className="flex items-start gap-2">
+                        {alert.severity === "critical" ? (
+                          <AlertOctagon className="mt-0.5 h-4 w-4 shrink-0 text-rose-700" aria-hidden="true" />
+                        ) : (
+                          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" aria-hidden="true" />
+                        )}
+                        <div className="space-y-0.5">
+                          <div className="font-extrabold">{alert.title_es}</div>
+                          <p className="text-[11px] leading-relaxed">{alert.detail_es}</p>
+                          <div className="text-[10.5px] font-semibold opacity-90">
+                            Verificar: {alert.suggested_check_es} ({alert.source})
                           </div>
-                          <button
-                            type="button"
-                            onClick={() => setDraftRows((prev) => prev.filter((x) => x.id !== row.id))}
-                            className="text-[11px] font-semibold text-slate-500 hover:text-rose-700"
-                          >
-                            Quitar de la hoja
-                          </button>
-                        </div>
-
-                        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
-                          <label className="space-y-1">
-                            <span className="block text-[10.5px] font-bold text-slate-600">Dosis (criterio médico)</span>
-                            <input
-                              type="text"
-                              value={row.doseText}
-                              onChange={(e) => updateDraftRow(row.id, { doseText: e.target.value })}
-                              placeholder="Ej: 40 mg · 1 comp."
-                              className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900"
-                            />
-                          </label>
-                          <label className="space-y-1">
-                            <span className="block text-[10.5px] font-bold text-slate-600">Frecuencia</span>
-                            <select
-                              value={row.frequencyEs}
-                              onChange={(e) => updateDraftRow(row.id, { frequencyEs: e.target.value })}
-                              className="w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-900"
-                            >
-                              {!FREQUENCY_PRESETS.includes(row.frequencyEs) && (
-                                <option value={row.frequencyEs}>{row.frequencyEs}</option>
-                              )}
-                              {FREQUENCY_PRESETS.map((f) => (
-                                <option key={f} value={f}>
-                                  {f}
-                                </option>
-                              ))}
-                            </select>
-                          </label>
-                          <label className="space-y-1">
-                            <span className="block text-[10.5px] font-bold text-slate-600">Horario sugerido</span>
-                            <input
-                              type="text"
-                              value={row.scheduleSlotEs}
-                              onChange={(e) => updateDraftRow(row.id, { scheduleSlotEs: e.target.value })}
-                              className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900"
-                            />
-                          </label>
-                          <label className="space-y-1">
-                            <span className="block text-[10.5px] font-bold text-slate-600">Duración</span>
-                            <select
-                              value={row.durationEs}
-                              onChange={(e) => updateDraftRow(row.id, { durationEs: e.target.value })}
-                              className="w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-900"
-                            >
-                              {!DURATION_PRESETS.includes(row.durationEs) && (
-                                <option value={row.durationEs}>{row.durationEs}</option>
-                              )}
-                              {DURATION_PRESETS.map((dur) => (
-                                <option key={dur} value={dur}>
-                                  {dur}
-                                </option>
-                              ))}
-                            </select>
-                          </label>
-                        </div>
-
-                        <div className="grid gap-2 sm:grid-cols-2">
-                          <label className="space-y-1">
-                            <span className="block text-[10.5px] font-bold text-slate-600">Uso con comidas / separación</span>
-                            <input
-                              type="text"
-                              value={row.foodInstructionEs}
-                              onChange={(e) => updateDraftRow(row.id, { foodInstructionEs: e.target.value })}
-                              className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900"
-                            />
-                          </label>
-                          <label className="space-y-1">
-                            <span className="block text-[10.5px] font-bold text-slate-600">Indicación clara para el paciente</span>
-                            <input
-                              type="text"
-                              value={row.patientNoteEs}
-                              onChange={(e) => updateDraftRow(row.id, { patientNoteEs: e.target.value })}
-                              className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900"
-                            />
-                          </label>
                         </div>
                       </div>
-                    ))}
+                    </div>
+                  ))}
+
+                  <div className="space-y-3">
+                    {draftRows.map((row) => {
+                      const ref = draftPosologyRefs[row.drugInnEn];
+                      const rowAlerts = draftPosologyAlertsByInn[row.drugInnEn] || [];
+                      const hasCrit = rowAlerts.some((a) => a.severity === "critical");
+                      const posoLine = formatDraftRowPosologyLine(row);
+                      const showFlexibleTod = FLEXIBLE_TIME_FREQS.has(row.frequencyCode);
+                      return (
+                        <div
+                          key={row.id}
+                          className={`rounded-xl border p-3.5 text-xs space-y-2.5 ${
+                            hasCrit
+                              ? "border-2 border-rose-500 bg-rose-50/40"
+                              : row.isHospitalIvOnly
+                                ? "border-indigo-300 bg-indigo-50/35"
+                                : row.statusTag === "nuevo_cambio"
+                                  ? "border-teal-300 bg-teal-50/25"
+                                  : "border-slate-200 bg-slate-50/60"
+                          }`}
+                        >
+                          {/* Card Header with Posology Summary Badge & Safety Tags */}
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <Pill className="h-4 w-4 shrink-0 text-teal-700" aria-hidden="true" />
+                              <span className="text-sm font-extrabold text-slate-950">{row.drugEs}</span>
+                              <span
+                                className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold ${
+                                  row.statusTag === "nuevo_cambio"
+                                    ? "bg-teal-100 text-teal-900"
+                                    : "bg-slate-200 text-slate-800"
+                                }`}
+                              >
+                                {row.statusTag === "nuevo_cambio" ? "Cambio propuesto" : "Continúa"}
+                              </span>
+                              <span className="inline-flex items-center gap-1 rounded-lg bg-white px-2 py-0.5 text-[11px] font-bold text-slate-800 ring-1 ring-slate-200">
+                                <Check className="h-3 w-3 text-emerald-700" aria-hidden="true" />
+                                {posoLine}
+                              </span>
+                              {row.doseOrigin === "smpc_reference" && row.doseValue != null && (
+                                <span className="rounded-full bg-indigo-100 px-2 py-0.5 text-[10px] font-bold text-indigo-900">
+                                  Ref. ficha técnica · confirmar
+                                </span>
+                              )}
+                              {row.isNarrowTi && (
+                                <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-extrabold text-amber-950 ring-1 ring-amber-300">
+                                  Margen estrecho · titular
+                                </span>
+                              )}
+                              {row.doNotCrush && (
+                                <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-950">
+                                  No triturar
+                                </span>
+                              )}
+                              {row.isHospitalIvOnly && (
+                                <span className="rounded-full bg-indigo-800 px-2 py-0.5 text-[10px] font-extrabold text-white">
+                                  Uso hospitalario / IV
+                                </span>
+                              )}
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => setDraftRows((prev) => prev.filter((x) => x.id !== row.id))}
+                              className="text-[11px] font-semibold text-slate-500 hover:text-rose-700"
+                            >
+                              Quitar de la hoja
+                            </button>
+                          </div>
+
+                          {/* 1-Tap Ficha Técnica / Stratum Quick-Select Chips (matching PosologyPlanEditor) */}
+                          {!row.isHospitalIvOnly && ref && ref.typical_regimens.length > 0 && (
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <span className="text-[10px] font-bold text-slate-500">
+                                {ref.typical_regimens.some((r) => r.population !== "adult")
+                                  ? "Ajuste estrato / ficha:"
+                                  : "Ficha técnica:"}
+                              </span>
+                              {ref.typical_regimens.slice(0, 4).map((reg) => {
+                                const isStratum = reg.population !== "adult";
+                                const isPicked =
+                                  row.doseValue === reg.dose_value &&
+                                  row.doseUnit === reg.unit &&
+                                  row.frequencyCode === reg.frequency_code;
+                                return (
+                                  <button
+                                    key={reg.regimen_id}
+                                    type="button"
+                                    title={`${reg.indication_es}${reg.note_es ? ` — ${reg.note_es}` : ""} (${ref.official_source})`}
+                                    onClick={() => applyTypicalRegimenToDraftRow(row, reg)}
+                                    className={`inline-flex min-h-[26px] items-center gap-1 rounded-full px-2.5 py-0.5 text-[10.5px] font-bold transition ${
+                                      isPicked
+                                        ? isStratum
+                                          ? "bg-teal-800 text-white shadow-2xs"
+                                          : "bg-indigo-800 text-white shadow-2xs"
+                                        : isStratum
+                                          ? "bg-teal-50 text-teal-950 ring-1 ring-teal-400 hover:bg-teal-100"
+                                          : "bg-white text-indigo-950 ring-1 ring-indigo-200 hover:bg-indigo-50"
+                                    }`}
+                                  >
+                                    <Sparkles className="h-2.5 w-2.5 shrink-0" aria-hidden="true" />
+                                    {reg.label_es}
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          )}
+
+                          {/* Inline Real-Time Posology Alerts (0 ms) with 1-Tap Quick Fix */}
+                          {rowAlerts.length > 0 && (
+                            <div className="space-y-1.5">
+                              {rowAlerts.map((alert) => {
+                                const isCrit = alert.severity === "critical";
+                                const isMaj = alert.severity === "major";
+                                return (
+                                  <div
+                                    key={alert.alert_id}
+                                    role={isCrit ? "alert" : "status"}
+                                    className={`rounded-xl border p-2.5 text-xs ${
+                                      isCrit
+                                        ? "border-rose-600 bg-rose-50 text-rose-950"
+                                        : isMaj
+                                          ? "border-amber-400 bg-amber-50 text-amber-950"
+                                          : "border-sky-300 bg-sky-50/80 text-sky-950"
+                                    }`}
+                                  >
+                                    <div className="flex flex-wrap items-start justify-between gap-2">
+                                      <div className="flex min-w-0 flex-1 items-start gap-2">
+                                        {isCrit ? (
+                                          <AlertOctagon className="mt-0.5 h-4 w-4 shrink-0 text-rose-700" aria-hidden="true" />
+                                        ) : isMaj ? (
+                                          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" aria-hidden="true" />
+                                        ) : (
+                                          <Info className="mt-0.5 h-4 w-4 shrink-0 text-sky-700" aria-hidden="true" />
+                                        )}
+                                        <div className="min-w-0 space-y-0.5">
+                                          <div className="font-extrabold">{alert.title_es}</div>
+                                          <p className="text-[11px] leading-relaxed">{alert.detail_es}</p>
+                                          <div className="text-[10px] font-semibold opacity-80">
+                                            {alert.suggested_check_es} · Fuente: {alert.source}
+                                          </div>
+                                        </div>
+                                      </div>
+                                      {alert.quick_fix_label_es && alert.quick_fix_patch && (
+                                        <button
+                                          type="button"
+                                          onClick={() => applyPosologyAlertPatchToDraftRow(row, alert.quick_fix_patch!)}
+                                          className={`shrink-0 rounded-lg px-2.5 py-1.5 text-[11px] font-extrabold text-white transition ${
+                                            isCrit
+                                              ? "bg-rose-700 hover:bg-rose-800"
+                                              : isMaj
+                                                ? "bg-amber-700 hover:bg-amber-800"
+                                                : "bg-sky-700 hover:bg-sky-800"
+                                          }`}
+                                        >
+                                          {alert.quick_fix_label_es}
+                                        </button>
+                                      )}
+                                    </div>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          )}
+
+                          {/* Row 1: Structured Dose + Unit + Frequency + Duration */}
+                          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-12">
+                            <div className="grid grid-cols-12 gap-1.5 lg:col-span-3">
+                              <label className="col-span-6 space-y-1">
+                                <span className="block text-[10.5px] font-bold text-slate-600">Dosis / toma</span>
+                                <input
+                                  type="text"
+                                  inputMode="decimal"
+                                  value={row.rawDoseInput}
+                                  onChange={(e) => {
+                                    const raw = e.target.value.replace(",", ".");
+                                    const num = Number(raw);
+                                    updateDraftRow(row.id, {
+                                      rawDoseInput: raw,
+                                      doseValue: raw.trim() && Number.isFinite(num) && num > 0 ? num : null,
+                                      doseOrigin: "manual",
+                                    });
+                                  }}
+                                  placeholder={ref?.typical_regimens?.[0] ? `Ej: ${ref.typical_regimens[0].dose_value}` : "Ej: 40"}
+                                  className="w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs font-bold text-slate-900"
+                                />
+                              </label>
+                              <label className="col-span-6 space-y-1">
+                                <span className="block text-[10.5px] font-bold text-slate-600">Unidad</span>
+                                <select
+                                  value={row.doseUnit}
+                                  onChange={(e) =>
+                                    updateDraftRow(row.id, {
+                                      doseUnit: e.target.value as PosologyUnit,
+                                      doseOrigin: "manual",
+                                    })
+                                  }
+                                  className="w-full rounded-lg border border-slate-300 bg-white px-1.5 py-1.5 text-xs font-semibold text-slate-900"
+                                >
+                                  {POSOLOGY_UNITS.map((u) => (
+                                    <option key={u} value={u}>
+                                      {u}
+                                      {ref?.canonical_unit === u ? " (hab.)" : ""}
+                                    </option>
+                                  ))}
+                                </select>
+                              </label>
+                            </div>
+
+                            <label className="space-y-1 lg:col-span-3">
+                              <span className="block text-[10.5px] font-bold text-slate-600">Frecuencia</span>
+                              <select
+                                value={row.frequencyCode}
+                                onChange={(e) => {
+                                  const nextFreq = e.target.value as PosologyFrequencyCode;
+                                  const nextTod: PosologyTimeOfDay =
+                                    nextFreq === "q24h_fasting"
+                                      ? "fasting"
+                                      : nextFreq === "q24h_pm"
+                                        ? "pm"
+                                        : row.timeOfDay || "am";
+                                  updateDraftRow(row.id, {
+                                    frequencyCode: nextFreq,
+                                    frequencyEs: getFrequencyLabelEs(nextFreq),
+                                    timeOfDay: nextTod,
+                                    scheduleSlotEs: buildScheduleSlotForFrequency({
+                                      frequencyCode: nextFreq,
+                                      timeOfDay: nextTod,
+                                      weekdays: row.weekdays,
+                                      weeklyDay: row.weeklyDay,
+                                      isHospitalIvOnly: row.isHospitalIvOnly,
+                                    }),
+                                  });
+                                }}
+                                className="w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs font-semibold text-slate-900"
+                              >
+                                {FREQUENCY_OPTIONS.map((f) => (
+                                  <option key={f.code} value={f.code}>
+                                    {f.label_es}
+                                  </option>
+                                ))}
+                              </select>
+                            </label>
+
+                            <label className="space-y-1 lg:col-span-3">
+                              <span className="block text-[10.5px] font-bold text-slate-600">Horario sugerido</span>
+                              <input
+                                type="text"
+                                value={row.scheduleSlotEs}
+                                onChange={(e) => updateDraftRow(row.id, { scheduleSlotEs: e.target.value })}
+                                className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900"
+                              />
+                            </label>
+
+                            <div className="space-y-1 lg:col-span-3">
+                              <span className="block text-[10.5px] font-bold text-slate-600">Duración</span>
+                              <select
+                                value={row.durationEs}
+                                onChange={(e) => {
+                                  const val = e.target.value;
+                                  const mDays = /^(\d+)\s*d[ií]as/i.exec(val);
+                                  updateDraftRow(row.id, {
+                                    durationEs: val,
+                                    durationDays: mDays ? Number(mDays[1]) : null,
+                                  });
+                                }}
+                                className="w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-900"
+                              >
+                                {!DURATION_PRESETS.includes(row.durationEs) && (
+                                  <option value={row.durationEs}>{row.durationEs}</option>
+                                )}
+                                {DURATION_PRESETS.map((dur) => (
+                                  <option key={dur} value={dur}>
+                                    {dur}
+                                  </option>
+                                ))}
+                              </select>
+                              <div className="flex flex-wrap gap-1 pt-0.5">
+                                {QUICK_DRAFT_DURATION_PILLS.map((dp) => {
+                                  const active =
+                                    dp.days === null ? row.durationDays === null && /cr[oó]nico|continuo/i.test(row.durationEs) : row.durationDays === dp.days;
+                                  return (
+                                    <button
+                                      key={dp.label}
+                                      type="button"
+                                      onClick={() =>
+                                        updateDraftRow(row.id, {
+                                          durationDays: dp.days,
+                                          durationEs: dp.text,
+                                        })
+                                      }
+                                      className={`rounded-md px-1.5 py-0.5 text-[10px] font-bold ${
+                                        active
+                                          ? "bg-teal-800 text-white"
+                                          : "bg-white text-slate-700 ring-1 ring-slate-200 hover:bg-teal-50"
+                                      }`}
+                                    >
+                                      {dp.label}
+                                    </button>
+                                  );
+                                })}
+                              </div>
+                            </div>
+                          </div>
+
+                          {/* Conditional Weekday Picker (Días específicos) & Jornada (Cada 48h / 72h / semanal / PRN) */}
+                          {(row.frequencyCode === "specific_weekdays" || row.frequencyCode === "weekly" || showFlexibleTod) && (
+                            <div className="flex flex-wrap items-center gap-2 rounded-lg bg-indigo-50/75 px-2.5 py-2 text-[11px] ring-1 ring-indigo-200">
+                              {row.frequencyCode === "specific_weekdays" && (
+                                <div className="flex flex-wrap items-center gap-1">
+                                  <span className="font-extrabold text-indigo-950">Días:</span>
+                                  {DRAFT_WEEKDAYS.map((wd) => {
+                                    const isSel = row.weekdays.includes(wd);
+                                    return (
+                                      <button
+                                        key={wd}
+                                        type="button"
+                                        title={WEEKDAY_FULL_ES[wd]}
+                                        aria-pressed={isSel}
+                                        onClick={() => {
+                                          const nextDays = isSel
+                                            ? row.weekdays.length > 1
+                                              ? row.weekdays.filter((d) => d !== wd)
+                                              : row.weekdays
+                                            : sortWeekdays([...row.weekdays, wd]);
+                                          updateDraftRow(row.id, {
+                                            weekdays: nextDays,
+                                            scheduleSlotEs: buildScheduleSlotForFrequency({
+                                              frequencyCode: "specific_weekdays",
+                                              timeOfDay: row.timeOfDay,
+                                              weekdays: nextDays,
+                                            }),
+                                          });
+                                        }}
+                                        className={`h-6 w-6 rounded-md text-[10.5px] font-extrabold ${
+                                          isSel
+                                            ? "bg-indigo-800 text-white"
+                                            : "bg-white text-indigo-900 ring-1 ring-indigo-300"
+                                        }`}
+                                      >
+                                        {wd}
+                                      </button>
+                                    );
+                                  })}
+                                  {DRAFT_WEEKDAY_PRESETS.map((pre) => (
+                                    <button
+                                      key={pre.label}
+                                      type="button"
+                                      onClick={() =>
+                                        updateDraftRow(row.id, {
+                                          weekdays: pre.days,
+                                          scheduleSlotEs: buildScheduleSlotForFrequency({
+                                            frequencyCode: "specific_weekdays",
+                                            timeOfDay: row.timeOfDay,
+                                            weekdays: pre.days,
+                                          }),
+                                        })
+                                      }
+                                      className="rounded-md bg-white px-1.5 py-0.5 text-[10px] font-bold text-indigo-900 ring-1 ring-indigo-200 hover:bg-indigo-100"
+                                    >
+                                      {pre.label}
+                                    </button>
+                                  ))}
+                                </div>
+                              )}
+                              {row.frequencyCode === "weekly" && (
+                                <div className="flex flex-wrap items-center gap-1">
+                                  <span className="font-extrabold text-indigo-950">Día fijo:</span>
+                                  {DRAFT_WEEKDAYS.map((wd) => (
+                                    <button
+                                      key={wd}
+                                      type="button"
+                                      title={WEEKDAY_FULL_ES[wd]}
+                                      onClick={() =>
+                                        updateDraftRow(row.id, {
+                                          weeklyDay: wd,
+                                          scheduleSlotEs: buildScheduleSlotForFrequency({
+                                            frequencyCode: "weekly",
+                                            timeOfDay: row.timeOfDay,
+                                            weeklyDay: wd,
+                                          }),
+                                        })
+                                      }
+                                      className={`h-6 w-6 rounded-md text-[10.5px] font-extrabold ${
+                                        row.weeklyDay === wd
+                                          ? "bg-indigo-800 text-white"
+                                          : "bg-white text-indigo-900 ring-1 ring-indigo-300"
+                                      }`}
+                                    >
+                                      {wd}
+                                    </button>
+                                  ))}
+                                </div>
+                              )}
+                              {showFlexibleTod && (
+                                <div className="flex flex-wrap items-center gap-1">
+                                  <span className="font-extrabold text-indigo-950">Jornada:</span>
+                                  {TIME_OF_DAY_OPTIONS.map((tod) => (
+                                    <button
+                                      key={tod.code}
+                                      type="button"
+                                      onClick={() =>
+                                        updateDraftRow(row.id, {
+                                          timeOfDay: tod.code,
+                                          scheduleSlotEs: buildScheduleSlotForFrequency({
+                                            frequencyCode: row.frequencyCode,
+                                            timeOfDay: tod.code,
+                                            weekdays: row.weekdays,
+                                            weeklyDay: row.weeklyDay,
+                                          }),
+                                        })
+                                      }
+                                      className={`rounded-md px-2 py-0.5 text-[10.5px] font-bold ${
+                                        row.timeOfDay === tod.code
+                                          ? "bg-teal-800 text-white"
+                                          : "bg-white text-slate-700 ring-1 ring-slate-300 hover:bg-teal-50"
+                                      }`}
+                                    >
+                                      {tod.short_es}
+                                    </button>
+                                  ))}
+                                </div>
+                              )}
+                            </div>
+                          )}
+
+                          {/* Row 2: Meal timing + Full multi-line Patient Recommendations (ZERO truncation!) */}
+                          <div className="grid gap-2.5 lg:grid-cols-12">
+                            <div className="space-y-1.5 lg:col-span-5">
+                              <label className="block space-y-1">
+                                <span className="block text-[10.5px] font-bold text-slate-600">
+                                  Uso con comidas / separación
+                                </span>
+                                <input
+                                  type="text"
+                                  value={row.foodInstructionEs}
+                                  onChange={(e) => updateDraftRow(row.id, { foodInstructionEs: e.target.value })}
+                                  className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900"
+                                />
+                              </label>
+                              {!row.isHospitalIvOnly && (
+                                <div className="flex flex-wrap gap-1">
+                                  {QUICK_DRAFT_MEAL_CHIPS.slice(0, 4).map((chip) => (
+                                    <button
+                                      key={chip}
+                                      type="button"
+                                      onClick={() => updateDraftRow(row.id, { foodInstructionEs: chip })}
+                                      className="rounded-md bg-white px-1.5 py-0.5 text-[10px] font-semibold text-slate-600 ring-1 ring-slate-200 hover:bg-teal-50 hover:text-teal-900"
+                                    >
+                                      {chip.split("(")[0].trim()}
+                                    </button>
+                                  ))}
+                                </div>
+                              )}
+                            </div>
+                            <label className="space-y-1 lg:col-span-7">
+                              <span className="block text-[10.5px] font-bold text-slate-600">
+                                Recomendaciones e indicación clara para el paciente (editable)
+                              </span>
+                              <textarea
+                                rows={2}
+                                value={row.patientNoteEs}
+                                onChange={(e) => updateDraftRow(row.id, { patientNoteEs: e.target.value })}
+                                className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs leading-relaxed text-slate-900"
+                              />
+                            </label>
+                          </div>
+
+                          {/* Compact SmPC Reference Bar (Max daily dose + Organ/Age cues + Verifiable Source) */}
+                          {ref && (
+                            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200/80 pt-1.5 text-[10.5px] text-slate-600">
+                              <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5">
+                                {(ref.effective_max_daily_dose || ref.max_daily_dose) && (
+                                  <span>
+                                    <strong>Tope diario ref.:</strong>{" "}
+                                    {ref.effective_max_daily_dose ?? ref.max_daily_dose} {ref.canonical_unit}/día
+                                    {ref.effective_cap_reason_es ? ` (${ref.effective_cap_reason_es})` : ""}
+                                  </span>
+                                )}
+                                {ref.organ_and_age_cues_es?.[0] && (
+                                  <span className="text-teal-900 font-semibold">
+                                    · {ref.organ_and_age_cues_es[0]}
+                                  </span>
+                                )}
+                              </div>
+                              <div className="shrink-0 font-semibold text-slate-500">
+                                {ref.official_reference_url ? (
+                                  <a
+                                    href={ref.official_reference_url}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="inline-flex items-center gap-1 text-teal-800 hover:underline"
+                                  >
+                                    {ref.official_source}
+                                    <ExternalLink className="h-2.5 w-2.5" aria-hidden="true" />
+                                  </a>
+                                ) : (
+                                  <span>Fuente: {ref.official_source}</span>
+                                )}
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
                   </div>
                 </div>
 
@@ -1170,7 +1681,7 @@ export function QuickRadarClient() {
                         "",
                         ...draftRows.map(
                           (row, idx) =>
-                            `${idx + 1}. ${row.drugEs} (${row.statusTag === "nuevo_cambio" ? "Cambio propuesto" : "Continúa"})${row.doseText ? ` — ${row.doseText}` : ""}\n   Frecuencia: ${row.frequencyEs} · Horario: ${row.scheduleSlotEs} · Duración: ${row.durationEs}\n   Comidas/separación: ${row.foodInstructionEs}${row.doNotCrush ? " · NO TRITURAR" : ""}${row.patientNoteEs ? `\n   Indicación: ${row.patientNoteEs}` : ""}`,
+                            `${idx + 1}. ${row.drugEs} (${row.statusTag === "nuevo_cambio" ? "Cambio propuesto" : "Continúa"}) — ${formatDraftRowPosologyLine(row)}\n   Horario: ${row.scheduleSlotEs} · Duración: ${row.durationEs}\n   Comidas/separación: ${row.foodInstructionEs}${row.doNotCrush ? " · NO TRITURAR" : ""}${row.patientNoteEs ? `\n   Indicaciones: ${row.patientNoteEs}` : ""}`,
                         ),
                         ...(draftGeneralNote.trim() ? ["", `Recomendaciones generales: ${draftGeneralNote.trim()}`] : []),
                         "",
@@ -1623,9 +2134,12 @@ export function QuickRadarClient() {
                   <tr key={`pr-row:${row.id}`} className="border-b border-slate-200 align-top">
                     <td className="p-2">
                       <div className="font-extrabold text-slate-950">{row.drugEs}</div>
-                      {row.doseText && <div className="font-semibold text-teal-900">{row.doseText}</div>}
+                      <div className="font-semibold text-teal-900">{formatDraftRowPosologyLine(row)}</div>
                       {row.statusTag === "nuevo_cambio" && (
                         <div className="text-[10px] font-bold text-teal-800 uppercase">Nuevo ajuste</div>
+                      )}
+                      {row.isNarrowTi && (
+                        <div className="text-[10px] font-bold text-amber-900">Margen estrecho · seguir control</div>
                       )}
                       {row.doNotCrush && (
                         <div className="text-[10px] font-bold text-amber-900">No triturar ni partir</div>

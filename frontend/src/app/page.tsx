@@ -5448,7 +5448,13 @@ export default function HomePage() {
 
         {/* Mobile Sticky Bottom Action / Navigation Bar (< 640px) */}
         {(medications.length > 0 || result) && (
-          <div className="no-print fixed inset-x-0 bottom-0 z-30 border-t border-slate-200/90 bg-white/95 px-2.5 pt-2 pb-safe shadow-[0_-4px_20px_-6px_rgba(15,23,42,0.18)] backdrop-blur-md sm:hidden">
+          <div
+            className={`no-print fixed inset-x-0 z-30 border-t border-slate-200/90 bg-white/95 px-2.5 pt-2 shadow-[0_-4px_20px_-6px_rgba(15,23,42,0.18)] backdrop-blur-md sm:hidden ${
+              IS_NATIVE_SHELL
+                ? "bottom-[calc(3.65rem+env(safe-area-inset-bottom))] pb-2"
+                : "bottom-0 pb-safe"
+            }`}
+          >
             {medications.length > 0 && (!result || isStale) ? (
               <button
                 type="button"

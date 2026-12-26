@@ -29,8 +29,9 @@ import {
 } from "lucide-react";
 import { Footer } from "@/components/Footer";
 import { analyzeMedications, optimizeRegimen, searchDrugs } from "@/lib/api";
-import { APP_VERSION } from "@/lib/brand";
+import { APP_VERSION, IS_NATIVE_SHELL } from "@/lib/brand";
 import { detectInitialCountry } from "@/lib/countryDetect";
+import { shareNativeDocumentFile } from "@/lib/nativeBridge";
 import { filterAndRecrownProblemOptions } from "@/lib/viableUniverse";
 import type {
   AnalyzeResponse,
@@ -1158,11 +1159,35 @@ export function QuickRadarClient() {
                   <button
                     type="button"
                     disabled={!draftConfirmed || draftRows.length === 0}
-                    onClick={() => window.print()}
+                    onClick={() => {
+                      if (!IS_NATIVE_SHELL) {
+                        window.print();
+                        return;
+                      }
+                      const lines: string[] = [
+                        `CONCOMITANT PASCAL v${APP_VERSION} · Hoja de Indicaciones para el Paciente (0 % PHI)`,
+                        ...(draftClinicianName.trim() ? [`Profesional / Centro: ${draftClinicianName.trim()}`] : []),
+                        "",
+                        ...draftRows.map(
+                          (row, idx) =>
+                            `${idx + 1}. ${row.drugEs} (${row.statusTag === "nuevo_cambio" ? "Cambio propuesto" : "Continúa"})${row.doseText ? ` — ${row.doseText}` : ""}\n   Frecuencia: ${row.frequencyEs} · Horario: ${row.scheduleSlotEs} · Duración: ${row.durationEs}\n   Comidas/separación: ${row.foodInstructionEs}${row.doNotCrush ? " · NO TRITURAR" : ""}${row.patientNoteEs ? `\n   Indicación: ${row.patientNoteEs}` : ""}`,
+                        ),
+                        ...(draftGeneralNote.trim() ? ["", `Recomendaciones generales: ${draftGeneralNote.trim()}`] : []),
+                        "",
+                        "Material informativo de apoyo (No-SaMD · 0 % PHI). No sustituye la evaluación ni prescripción médica.",
+                      ];
+                      void shareNativeDocumentFile({
+                        filename: "pascal-hoja-paciente.txt",
+                        title: "Hoja de Indicaciones · Concomitant Pascal",
+                        textContent: lines.join("\n"),
+                      });
+                    }}
                     className="inline-flex min-h-[40px] items-center gap-2 rounded-xl bg-teal-900 px-5 py-2 text-xs font-extrabold text-white shadow-sm transition hover:bg-teal-950 disabled:cursor-not-allowed disabled:opacity-45"
                   >
                     <Printer className="h-4 w-4" aria-hidden="true" />
-                    Confirmar e Imprimir / Guardar PDF para el Paciente
+                    {IS_NATIVE_SHELL
+                      ? "Confirmar y Compartir / Guardar Hoja para el Paciente"
+                      : "Confirmar e Imprimir / Guardar PDF para el Paciente"}
                   </button>
                 </div>
               </section>

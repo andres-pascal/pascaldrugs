@@ -405,3 +405,46 @@ export async function openNativeAlarmExactSettings(): Promise<"granted" | "needs
     return checkNativeAlarmExactCapability();
   }
 }
+
+/**
+ * Export & share a clinical summary or patient schedule file natively via Capacitor Filesystem + Share
+ * (replaces dead `window.print()` calls inside iOS/Android WKWebView/WebView · 0 % PHI on servers).
+ */
+export async function shareNativeDocumentFile(opts: {
+  filename: string;
+  title: string;
+  textContent: string;
+}): Promise<"native_file_share" | "native_text_share" | "web_print" | "clipboard"> {
+  const info = getNativeRuntimeInfo();
+  if (info.isCapacitorRuntime) {
+    try {
+      const [{ Filesystem, Directory, Encoding }, { Share }] = await Promise.all([
+        import("@capacitor/filesystem"),
+        import("@capacitor/share"),
+      ]);
+      const safeName = opts.filename.replace(/[^a-zA-Z0-9._-]/g, "_").slice(0, 64) || "pascal_plan.txt";
+      const written = await Filesystem.writeFile({
+        path: safeName,
+        data: opts.textContent,
+        directory: Directory.Cache,
+        encoding: Encoding.UTF8,
+      });
+      await Share.share({
+        title: opts.title,
+        text: opts.title,
+        url: written.uri,
+        dialogTitle: opts.title,
+      });
+      return "native_file_share";
+    } catch {
+      const res = await triggerNativeShare({ title: opts.title, text: opts.textContent });
+      return res === "capacitor" || res === "web_share" ? "native_text_share" : "clipboard";
+    }
+  }
+  if (typeof window !== "undefined" && typeof window.print === "function") {
+    window.print();
+    return "web_print";
+  }
+  await triggerNativeShare({ title: opts.title, text: opts.textContent });
+  return "clipboard";
+}

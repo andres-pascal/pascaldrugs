@@ -297,7 +297,7 @@ def test_gate43b_vff_zero_orphans_finerenone_hfref_lock_and_12_domain_mbe_bridge
 
 
 def test_gate44_frontend_mbe_escalation_ux_parity_and_version_2570() -> None:
-    """Gate 44: OpenAPI↔TS parity, MbeEscalationDrawer + 3-Corner Rescue Card, bidirectional bridge & 5-way v2.57.0."""
+    """Gate 44: OpenAPI↔TS parity, MbeEscalationDrawer + 3-Corner Rescue Card, bidirectional bridge & 5-way >= v2.57.0."""
     import json
     from pathlib import Path
     from app.config import settings
@@ -305,12 +305,14 @@ def test_gate44_frontend_mbe_escalation_ux_parity_and_version_2570() -> None:
     root = Path(__file__).resolve().parents[2]
     fe = root / "frontend"
 
-    assert settings.app_version == "2.57.0"
+    ver = tuple(int(p) for p in settings.app_version.split(".")[:3])
+    assert ver >= (2, 57, 0)
     pkg = json.loads((fe / "package.json").read_text(encoding="utf-8"))
-    assert pkg["version"] == "2.57.0"
-    assert 'APP_VERSION = "2.57.0"' in (fe / "src" / "lib" / "brand.ts").read_text(encoding="utf-8")
-    assert 'CACHE_NAME = "pascal-shell-v2570"' in (fe / "public" / "sw.js").read_text(encoding="utf-8")
-    assert "v2.57.0" in (fe / "capacitor.config.ts").read_text(encoding="utf-8")
+    assert pkg["version"] == settings.app_version
+    assert f'APP_VERSION = "{settings.app_version}"' in (fe / "src" / "lib" / "brand.ts").read_text(encoding="utf-8")
+    major, minor, patch = ver
+    assert f'CACHE_NAME = "pascal-shell-v{major}{minor}{patch}"' in (fe / "public" / "sw.js").read_text(encoding="utf-8")
+    assert f"v{settings.app_version}" in (fe / "capacitor.config.ts").read_text(encoding="utf-8")
 
     drawer_src = (fe / "src" / "components" / "MbeEscalationDrawer.tsx").read_text(encoding="utf-8")
     for tok in (

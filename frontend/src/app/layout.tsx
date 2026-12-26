@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
+import { NativeBottomTabBar } from "@/components/NativeBottomTabBar";
+import { NativeShellInitializer } from "@/components/NativeShellInitializer";
 import { ServiceWorkerRegistrar } from "@/components/ServiceWorkerRegistrar";
-import { CATALOG_METRICS } from "@/lib/brand";
+import { CATALOG_METRICS, IS_NATIVE_SHELL } from "@/lib/brand";
 import { LocaleProvider } from "@/lib/i18n/LocaleContext";
 import "./globals.css";
 
@@ -126,13 +128,21 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="es">
-      <body className="min-h-screen bg-[#f5f7f6] text-slate-900 antialiased selection:bg-teal-100 selection:text-teal-900">
+      <body
+        className={`min-h-screen bg-[#f5f7f6] text-slate-900 antialiased selection:bg-teal-100 selection:text-teal-900 ${
+          IS_NATIVE_SHELL ? "pb-20" : ""
+        }`}
+      >
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(GLOBAL_JSON_LD) }}
         />
         <ServiceWorkerRegistrar />
-        <LocaleProvider>{children}</LocaleProvider>
+        <LocaleProvider>
+          <NativeShellInitializer />
+          {children}
+          <NativeBottomTabBar />
+        </LocaleProvider>
       </body>
     </html>
   );

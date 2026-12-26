@@ -1,0 +1,196 @@
+name: Mobile Release (Android AAB + iOS IPA)
+
+# Manual dispatch or explicit mobile-v* tags ONLY — regular main pushes never consume macOS minutes.
+on:
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: "Target mobile platform(s) to build"
+        required: true
+        default: "both"
+        type: choice
+        options:
+          - both
+          - android
+          - ios
+      upload_to_stores:
+        description: "Upload signed artifacts to Google Play Internal / TestFlight (requires store secrets)"
+        required: false
+        default: false
+        type: boolean
+  push:
+    tags:
+      - "mobile-v*"
+
+concurrency:
+  group: mobile-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  android-aab:
+    name: Android Release AAB (API 35/36)
+    if: github.event_name == 'push' || inputs.platform == 'both' || inputs.platform == 'android'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Setup JDK 21 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "21"
+
+      - name: Setup Gradle cache
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Build Capacitor static export (Apple 3.1.1 / 2.1 / 4.2 audit)
+        run: npm run build:capacitor
+
+      - name: Sync Android native project & apply hardened patches
+        run: |
+          npx cap sync android
+          npm run cap:patch
+
+      - name: Decode Android upload keystore (if configured)
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
+            echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > /tmp/pascal-upload.jks
+            echo "PASCAL_ANDROID_KEYSTORE_PATH=/tmp/pascal-upload.jks" >> "$GITHUB_ENV"
+            echo "SIGNED_RELEASE=true" >> "$GITHUB_ENV"
+            echo "Keystore decoded cleanly for signed AAB release."
+          else
+            echo "SIGNED_RELEASE=false" >> "$GITHUB_ENV"
+            echo "ANDROID_KEYSTORE_BASE64 not set — building unsigned verification AAB."
+          fi
+
+      - name: Build Android App Bundle (.aab)
+        working-directory: frontend/android
+        env:
+          PASCAL_ANDROID_KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+          PASCAL_ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          PASCAL_ANDROID_KEY_PASS: ${{ secrets.ANDROID_KEY_PASS }}
+        run: |
+          chmod +x gradlew
+          ./gradlew bundleRelease --no-daemon
+
+      - name: Upload Android AAB artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: concomitant-pascal-android-aab
+          path: frontend/android/app/build/outputs/bundle/release/*.aab
+          retention-days: 14
+
+      - name: Upload to Google Play Internal Track (optional)
+        if: (github.event_name == 'push' || inputs.upload_to_stores == true) && env.SIGNED_RELEASE == 'true' && secrets.PLAY_SERVICE_ACCOUNT_JSON != ''
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: com.drugsconcomitant.pascal
+          releaseFiles: frontend/android/app/build/outputs/bundle/release/app-release.aab
+          track: internal
+          status: draft
+
+  ios-ipa:
+    name: iOS Release IPA / TestFlight (Xcode macOS)
+    if: github.event_name == 'push' || inputs.platform == 'both' || inputs.platform == 'ios'
+    runs-on: macos-15
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Setup Ruby 3.3
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Build Capacitor static export (Apple 3.1.1 / 2.1 / 4.2 audit)
+        run: npm run build:capacitor
+
+      - name: Sync iOS native project & apply hardened patches
+        run: |
+          npx cap sync ios
+          npm run cap:patch
+
+      - name: Check signing secrets availability
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_CONTENT_BASE64: ${{ secrets.ASC_KEY_CONTENT_BASE64 }}
+          MATCH_GIT_URL: ${{ secrets.MATCH_GIT_URL }}
+        run: |
+          if [ -n "$ASC_KEY_ID" ] && [ -n "$ASC_ISSUER_ID" ] && [ -n "$ASC_KEY_CONTENT_BASE64" ] && [ -n "$MATCH_GIT_URL" ]; then
+            echo "IOS_SIGNING_READY=true" >> "$GITHUB_ENV"
+            echo "Apple App Store Connect + Match secrets detected."
+          else
+            echo "IOS_SIGNING_READY=false" >> "$GITHUB_ENV"
+            echo "Apple signing secrets not yet configured — running unsigned xcodebuild compilation verification."
+          fi
+
+      - name: Unsigned iOS compilation verification (dry-run before Apple enrollment)
+        if: env.IOS_SIGNING_READY != 'true'
+        working-directory: frontend/ios/App
+        run: |
+          if [ -d "App.xcworkspace" ]; then
+            xcodebuild -workspace App.xcworkspace -scheme App -configuration Release -sdk iphonesimulator CODE_SIGNING_ALLOWED=NO build
+          else
+            xcodebuild -project App.xcodeproj -scheme App -configuration Release -sdk iphonesimulator CODE_SIGNING_ALLOWED=NO build
+          fi
+
+      - name: Install Fastlane
+        if: env.IOS_SIGNING_READY == 'true'
+        run: gem install fastlane --no-document
+
+      - name: Build signed IPA (and optional TestFlight upload) via Fastlane
+        if: env.IOS_SIGNING_READY == 'true'
+        working-directory: mobile/fastlane
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_CONTENT_BASE64: ${{ secrets.ASC_KEY_CONTENT_BASE64 }}
+          MATCH_GIT_URL: ${{ secrets.MATCH_GIT_URL }}
+          MATCH_PASSWORD: ${{ secrets.MATCH_PASSWORD }}
+          UPLOAD_TO_STORES: ${{ github.event_name == 'push' || inputs.upload_to_stores == true }}
+        run: |
+          if [ "$UPLOAD_TO_STORES" = "true" ]; then
+            fastlane ios beta
+          else
+            fastlane ios build_ipa
+          fi
+
+      - name: Upload iOS IPA artifact
+        if: env.IOS_SIGNING_READY == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: concomitant-pascal-ios-ipa
+          path: mobile/fastlane/build/*.ipa
+          retention-days: 14

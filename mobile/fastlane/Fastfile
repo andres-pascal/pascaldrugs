@@ -1,0 +1,89 @@
+# Fastlane Fastfile for Concomitant Pascal (iOS TestFlight & Android Internal Track)
+# Zero hardcoded secrets: all credentials arrive via GitHub Actions Secrets / environment variables.
+
+default_platform(:ios)
+
+platform :ios do
+  desc "Build signed App Store .ipa using App Store Connect API key + Fastlane Match"
+  lane :build_ipa do
+    setup_ci if ENV["CI"]
+
+    api_key = app_store_connect_api_key(
+      key_id: ENV.fetch("ASC_KEY_ID"),
+      issuer_id: ENV.fetch("ASC_ISSUER_ID"),
+      key_content: ENV.fetch("ASC_KEY_CONTENT_BASE64"),
+      is_key_content_base64: true,
+      in_house: false
+    )
+
+    match(
+      type: "appstore",
+      app_identifier: "com.drugsconcomitant.pascal",
+      readonly: true,
+      api_key: api_key
+    )
+
+    ios_app_dir = File.expand_path("../../frontend/ios/App", __dir__)
+    workspace_path = File.join(ios_app_dir, "App.xcworkspace")
+    project_path = File.join(ios_app_dir, "App.xcodeproj")
+    output_dir = File.expand_path("./build", __dir__)
+
+    build_opts = {
+      scheme: "App",
+      configuration: "Release",
+      export_method: "app-store",
+      output_directory: output_dir,
+      output_name: "ConcomitantPascal.ipa",
+      clean: true
+    }
+
+    if File.directory?(workspace_path)
+      build_opts[:workspace] = workspace_path
+    else
+      build_opts[:project] = project_path
+    end
+
+    build_app(**build_opts)
+  end
+
+  desc "Build signed .ipa and upload directly to Apple TestFlight"
+  lane :beta do
+    build_ipa
+
+    api_key = app_store_connect_api_key(
+      key_id: ENV.fetch("ASC_KEY_ID"),
+      issuer_id: ENV.fetch("ASC_ISSUER_ID"),
+      key_content: ENV.fetch("ASC_KEY_CONTENT_BASE64"),
+      is_key_content_base64: true,
+      in_house: false
+    )
+
+    upload_to_testflight(
+      api_key: api_key,
+      ipa: File.expand_path("./build/ConcomitantPascal.ipa", __dir__),
+      skip_waiting_for_build_processing: true
+    )
+  end
+end
+
+platform :android do
+  desc "Build signed Android App Bundle (.aab)"
+  lane :build_aab do
+    gradle(
+      task: "bundle",
+      build_type: "Release",
+      project_dir: File.expand_path("../../frontend/android", __dir__)
+    )
+  end
+
+  desc "Build and upload signed .aab to Google Play Internal Track (draft)"
+  lane :internal do
+    build_aab
+    upload_to_play_store(
+      track: "internal",
+      release_status: "draft",
+      package_name: "com.drugsconcomitant.pascal",
+      aab: File.expand_path("../../frontend/android/app/build/outputs/bundle/release/app-release.aab", __dir__)
+    )
+  end
+end

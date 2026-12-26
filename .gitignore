@@ -1,11 +1,18 @@
-# Environment secrets & local Ed25519 private signing keys (NEVER commit!)
+# Environment secrets & local Ed25519 / mobile store signing keys (NEVER commit!)
 .env
 .env.*
 backend/.env
 backend/.env.*
 *.key
 *.pem
+*.jks
+*.keystore
+*.p8
+*.p12
+*.mobileprovision
 frontend/.env.local
+mobile/fastlane/build/
+frontend/ios/App/CapApp-SPM/symlinks/
 
 # Python
 backend/.venv/

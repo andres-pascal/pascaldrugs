@@ -127,7 +127,7 @@ export function MobileDirectionalNav({
     <>
       {moreOpen && (
         <div
-          className="fixed inset-0 z-40 flex items-end bg-slate-900/50 backdrop-blur-xs sm:hidden"
+          className="fixed inset-0 z-[60] flex items-end bg-slate-900/50 backdrop-blur-xs sm:hidden"
           role="dialog"
           aria-modal="true"
           aria-label="Más herramientas y secciones"

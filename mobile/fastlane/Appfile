@@ -1,0 +1,7 @@
+# Fastlane Appfile for Concomitant Pascal (iOS & Android · 0 % PHI · No-SaMD)
+app_identifier("com.drugsconcomitant.pascal")
+package_name("com.drugsconcomitant.pascal")
+
+apple_id(ENV["APPLE_ID"]) if ENV["APPLE_ID"] && !ENV["APPLE_ID"].empty?
+team_id(ENV["APPLE_TEAM_ID"]) if ENV["APPLE_TEAM_ID"] && !ENV["APPLE_TEAM_ID"].empty?
+itc_team_id(ENV["ASC_TEAM_ID"]) if ENV["ASC_TEAM_ID"] && !ENV["ASC_TEAM_ID"].empty?

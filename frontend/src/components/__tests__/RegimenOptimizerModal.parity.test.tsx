@@ -622,4 +622,45 @@ describe("Gate 14 — RegimenOptimizerModal UI Parity & Safety Contracts (v2.33.
     expect(html).toContain("Esquina B · Mejor respaldo local (Nivel 2)");
     expect(html).toContain("Esquina C · Protocolo + Especialista (Nivel 3)");
   });
+
+  it("renders dedicated Grafo tab button and accordion-collapsed secondary problems to eliminate scroll fatigue", () => {
+    const base = makeOptimizerFixture();
+    const p1 = base.conflict_problems![0];
+    const p2 = {
+      ...p1,
+      problem_id: "p2_second",
+      problem_number: 2,
+      title_es: "Prolongación QTc secundaria de prueba",
+      clinical_explanation_es: "TEXTO_INTERNO_P2_SOLO_DESPLEGADO",
+    };
+    const html = renderToStaticMarkup(
+      React.createElement(RegimenOptimizerModal, {
+        open: true,
+        onClose: vi.fn(),
+        data: makeAnalyzeFixture("hospital_ward"),
+        appliedOptionIds: [],
+        onApplySingleOption: vi.fn(),
+        onApplyGraphPath: vi.fn(),
+        onApplyBundle: vi.fn(),
+        initialResult: {
+          ...base,
+          conflict_problems: [p1, p2],
+        },
+      }),
+    );
+
+    // Dedicated 3-tab surface switch (Problemas | Grafo | Por Fármaco)
+    expect(html).toContain('data-testid="optimizer-tab-problems"');
+    expect(html).toContain('data-testid="optimizer-tab-graph"');
+    expect(html).toContain('data-testid="optimizer-tab-per-drug"');
+    expect(html).toContain("1 desplegado");
+    expect(html).toContain("Desplegar todos");
+
+    // P1 is expanded by default; P2 shows its selectable title header collapsed (not its internal scroll wall!)
+    expect(html).toContain("Hiperkalemia con SRAA");
+    expect(html).toContain("Prolongación QTc secundaria de prueba");
+    expect(html).toContain("Desplegar");
+    expect(html).toContain("Contraer");
+    expect(html).not.toContain("TEXTO_INTERNO_P2_SOLO_DESPLEGADO");
+  });
 });

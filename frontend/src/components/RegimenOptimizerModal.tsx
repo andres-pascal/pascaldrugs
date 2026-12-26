@@ -1412,12 +1412,14 @@ export function RegimenOptimizerModal({
   const defaultAcuteLens =
     data.profile_echo?.care_setting === "emergency_ed" ||
     ((initialResult?.conflict_problems?.length ?? 0) >= 20 && data.profile_echo?.care_setting === "icu");
-  const [viewSurface, setViewSurface] = useState<"guided" | "per_drug">("guided");
+  const [viewSurface, setViewSurface] = useState<"guided" | "graph" | "per_drug">("guided");
   const [clinicalLens, setClinicalLens] = useState<"top3_vital" | "triage_acute" | "full_reconciliation">(
     defaultAcuteLens ? "triage_acute" : "full_reconciliation",
   );
   const [graphLens, setGraphLens] = useState<"conflicts" | "organs">("conflicts");
   const [step1Expanded, setStep1Expanded] = useState(!defaultAcuteLens);
+  const [expandedProblemIds, setExpandedProblemIds] = useState<Record<string, boolean>>({});
+  const [expandAllProblems, setExpandAllProblems] = useState(false);
   const [contextDrawerOpen, setContextDrawerOpen] = useState(false);
   const [quickPathsOpen, setQuickPathsOpen] = useState(false);
   const [activeDomainFilter, setActiveDomainFilter] = useState<string | null>(null);
@@ -1523,6 +1525,8 @@ export function RegimenOptimizerModal({
     setActiveDomainFilter(null);
     setActiveOrganId(null);
     setFocusedProblemId(null);
+    setExpandedProblemIds({});
+    setExpandAllProblems(false);
     isCustomDraftRef.current = false;
   }, [data]);
 
@@ -1935,6 +1939,24 @@ export function RegimenOptimizerModal({
     return problemBuckets.directAction.length > 0 ? problemBuckets.directAction : problems;
   }, [clinicalLens, top3VitalProblems, acuteTriageProblems, isDenseProblems, problemFilter, problems, problemBuckets]);
 
+  const toggleProblemAccordion = (pid: string) => {
+    setExpandAllProblems(false);
+    setExpandedProblemIds((prev) => {
+      const hasCustom = Object.keys(prev).length > 0;
+      const defaultOpenPid = focusedProblemId || visibleProblems[0]?.problem_id || null;
+      const isCurrentlyOpen = hasCustom ? Boolean(prev[pid]) : pid === defaultOpenPid;
+      if (isCurrentlyOpen) {
+        return { [pid]: false };
+      }
+      return { [pid]: true };
+    });
+    setFocusedProblemId(pid);
+    window.setTimeout(() => {
+      const el = document.getElementById(`opt-problem-${pid}`);
+      el?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 50);
+  };
+
   const jumpToProblem = (pid: string) => {
     setViewSurface("guided");
     if (clinicalLens === "top3_vital" && !top3VitalProblems.some((p) => p.problem_id === pid)) {
@@ -1950,10 +1972,12 @@ export function RegimenOptimizerModal({
     if (targetIdx >= 0) {
       setMobileSingleCardIdx(targetIdx);
     }
+    setExpandAllProblems(false);
+    setExpandedProblemIds({ [pid]: true });
     setFocusedProblemId(pid);
     window.setTimeout(() => {
       const el = document.getElementById(`opt-problem-${pid}`);
-      el?.scrollIntoView({ behavior: "smooth", block: "center" });
+      el?.scrollIntoView({ behavior: "smooth", block: "start" });
     }, 60);
   };
 
@@ -2277,17 +2301,35 @@ export function RegimenOptimizerModal({
                 <div className="inline-flex rounded-lg bg-white p-0.5 ring-1 ring-indigo-200">
                   <button
                     type="button"
+                    data-testid="optimizer-tab-problems"
                     onClick={() => setViewSurface("guided")}
-                    className={`rounded-md px-2 py-1 text-[10.5px] font-extrabold transition ${
+                    className={`rounded-md px-2.5 py-1 text-[10.5px] font-extrabold transition ${
                       viewSurface === "guided" ? "bg-indigo-900 text-white" : "text-slate-700 hover:bg-indigo-50"
                     }`}
                   >
-                    Flujo Guiado ({problems.length})
+                    Problemas ({problems.length})
                   </button>
                   <button
                     type="button"
+                    data-testid="optimizer-tab-graph"
+                    onClick={() => {
+                      setViewSurface("graph");
+                      setStep1Expanded(true);
+                    }}
+                    className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-[10.5px] font-extrabold transition ${
+                      viewSurface === "graph"
+                        ? "bg-teal-800 text-white shadow-2xs"
+                        : "text-teal-900 hover:bg-teal-50"
+                    }`}
+                  >
+                    <GitBranch className="h-3 w-3" aria-hidden="true" />
+                    Grafo
+                  </button>
+                  <button
+                    type="button"
+                    data-testid="optimizer-tab-per-drug"
                     onClick={() => setViewSurface("per_drug")}
-                    className={`rounded-md px-2 py-1 text-[10.5px] font-extrabold transition ${
+                    className={`rounded-md px-2.5 py-1 text-[10.5px] font-extrabold transition ${
                       viewSurface === "per_drug" ? "bg-indigo-900 text-white" : "text-slate-700 hover:bg-indigo-50"
                     }`}
                   >
@@ -2685,10 +2727,27 @@ export function RegimenOptimizerModal({
                 </p>
               </div>
             </div>
-          ) : viewSurface === "guided" ? (
+          ) : viewSurface === "guided" || viewSurface === "graph" ? (
             <>
+              {/* DEDICATED GRAPH STAGE HEADER (when user opens the dedicated Grafo button) */}
+              {viewSurface === "graph" && (
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-teal-200 bg-teal-50/75 px-4 py-2.5 text-xs text-teal-950">
+                  <div className="flex items-center gap-2 font-extrabold">
+                    <GitBranch className="h-4 w-4 text-teal-800" aria-hidden="true" />
+                    <span>Vista dedicada · Grafo de Conflictos, Convergencia Orgánica y Fármacos Ancla</span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setViewSurface("guided")}
+                    className="inline-flex items-center gap-1 rounded-lg bg-indigo-900 px-3 py-1 text-[11px] font-extrabold text-white shadow-2xs hover:bg-indigo-950"
+                  >
+                    ← Volver a Problemas ({problems.length})
+                  </button>
+                </div>
+              )}
+
               {/* CIMA AEMPS Live Supply Shortage Banner (Spain psum · Ola 3) */}
-              {(result.cima_shortage_warnings_es?.length ?? 0) > 0 && (
+              {viewSurface === "guided" && (result.cima_shortage_warnings_es?.length ?? 0) > 0 && (
                 <section
                   aria-label="Alertas activas de desabastecimiento CIMA"
                   className="rounded-2xl border border-amber-400 bg-amber-50/90 px-3.5 py-2.5 text-xs text-amber-950"
@@ -2706,7 +2765,7 @@ export function RegimenOptimizerModal({
               )}
 
               {/* PIEZA A (Ola 2): Active Value-of-Information (VoI) Non-Blocking Clarification Band (max 2 prompts, 0% PHI) */}
-              {!voiDismissed && (result.disambiguation_prompts?.length ?? 0) > 0 && (
+              {viewSurface === "guided" && !voiDismissed && (result.disambiguation_prompts?.length ?? 0) > 0 && (
                 <section
                   aria-label="Aclaración rápida de indicación clínica"
                   className="rounded-2xl border border-amber-300 bg-amber-50/90 p-3.5 shadow-2xs"
@@ -2777,7 +2836,7 @@ export function RegimenOptimizerModal({
               )}
 
               {/* CAPA DE ESCALADA MBE / PASCAL CLÍNICO (Ola 3 · v2.57.0 · Ortogonal a BAP-Rx y Pirámide I-IV) */}
-              {result.mbe_escalation_layer?.activated && (
+              {viewSurface === "guided" && result.mbe_escalation_layer?.activated && (
                 <section
                   aria-label="Capa de Escalada por Guías MBE y Pascal Clínico"
                   data-testid="mbe-escalation-layer-banner"
@@ -2818,7 +2877,7 @@ export function RegimenOptimizerModal({
               )}
 
               {/* PIEZA B (Ola 2): Level-1 Joint Disease-Line Portfolio Panel (AND/OR Multi-Drug + 34-Country Access + 5D Pareto) */}
-              {result.portfolio_optimization && result.portfolio_optimization.portfolios.length > 0 && (
+              {viewSurface === "guided" && result.portfolio_optimization && result.portfolio_optimization.portfolios.length > 0 && (
                 <section
                   aria-label="Portafolio conjunto de líneas terapéuticas MBE"
                   className="rounded-2xl border border-teal-300 bg-teal-50/45 shadow-2xs"
@@ -2974,7 +3033,8 @@ export function RegimenOptimizerModal({
                 </section>
               )}
 
-              {/* STEP 1 (Collapsible): EXPLAIN WHAT COLLIDES & HOW TO READ THE 2-LENS GRAPH */}
+              {/* STEP 1 (Dedicated Graph Tab): EXPLAIN WHAT COLLIDES & HOW TO READ THE 2-LENS GRAPH */}
+              {viewSurface === "graph" && (
               <section className="rounded-2xl border border-indigo-200 bg-white shadow-2xs">
                 <div
                   role="button"
@@ -3337,6 +3397,7 @@ export function RegimenOptimizerModal({
                   </div>
                 )}
               </section>
+              )}
 
               {/* LIVE VERIFICATION ERROR BANNER (Zero silent HTTP 422 / network failures!) */}
               {verifyErrorMsg && (
@@ -3467,47 +3528,82 @@ export function RegimenOptimizerModal({
                 </div>
               )}
 
-              {/* STEP 2: PROBLEM-BY-PROBLEM EXPLANATION & RESOLUTION CARDS (1..N) */}
-              <section className="space-y-3">
+              {/* STEP 2: SELECTABLE & EXPANDABLE PROBLEM-BY-PROBLEM CARDS (1..N · Zero Scroll Fatigue) */}
+              {viewSurface === "guided" && (
+              <section className="space-y-2.5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-indigo-900 text-xs font-extrabold text-white">
                       2
                     </span>
-                    <h3 className="text-xs font-extrabold text-indigo-950 sm:text-sm">
-                      Resolución problema por problema (
-                      {isDenseProblems && visibleProblems.length !== problems.length
-                        ? `mostrando ${visibleProblems.length} de ${problems.length}`
-                        : `${problems.length} conflicto${problems.length === 1 ? "" : "s"} activo${problems.length === 1 ? "" : "s"}`}
-                      )
-                    </h3>
+                    <div>
+                      <h3 className="text-xs font-extrabold text-indigo-950 sm:text-sm">
+                        Selecciona un problema para desplegar (
+                        {isDenseProblems && visibleProblems.length !== problems.length
+                          ? `mostrando ${visibleProblems.length} de ${problems.length}`
+                          : `${problems.length} conflicto${problems.length === 1 ? "" : "s"} activo${problems.length === 1 ? "" : "s"}`}
+                        )
+                      </h3>
+                      <p className="text-[10.5px] font-medium text-slate-600">
+                        Toca cualquier problema de la lista o las píldoras P1–P{problems.length} para abrir solo ese conflicto sin perderte haciendo scroll.
+                      </p>
+                    </div>
                   </div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-[11px] font-semibold text-slate-600">
-                      Cada cambio actualiza el Grafo y verifica choques cruzados en vivo
-                    </span>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setViewSurface("graph");
+                        setStep1Expanded(true);
+                      }}
+                      className="inline-flex items-center gap-1 rounded-lg bg-teal-50 px-2.5 py-1 text-[10.5px] font-extrabold text-teal-900 ring-1 ring-teal-300 transition hover:bg-teal-100"
+                    >
+                      <GitBranch className="h-3 w-3" aria-hidden="true" />
+                      Ver Grafo y Anclas
+                    </button>
                     {visibleProblems.length > 1 && (
                       <div className="inline-flex rounded-lg bg-slate-100 p-0.5 ring-1 ring-slate-200">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setMobileSingleCardMode(false);
+                            setExpandAllProblems(false);
+                            const keepPid = focusedProblemId || visibleProblems[0]?.problem_id;
+                            if (keepPid) setExpandedProblemIds({ [keepPid]: true });
+                          }}
+                          className={`rounded-md px-2 py-0.5 text-[10.5px] font-extrabold transition ${
+                            !expandAllProblems && !mobileSingleCardMode
+                              ? "bg-indigo-900 text-white"
+                              : "text-slate-700 hover:bg-white"
+                          }`}
+                        >
+                          1 desplegado
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setMobileSingleCardMode(false);
+                            setExpandAllProblems(true);
+                          }}
+                          className={`rounded-md px-2 py-0.5 text-[10.5px] font-extrabold transition ${
+                            expandAllProblems && !mobileSingleCardMode
+                              ? "bg-indigo-900 text-white"
+                              : "text-slate-700 hover:bg-white"
+                          }`}
+                        >
+                          Desplegar todos
+                        </button>
                         <button
                           type="button"
                           onClick={() => {
                             setMobileSingleCardMode(true);
                             setMobileSingleCardIdx(0);
                           }}
-                          className={`rounded-md px-2 py-0.5 text-[10.5px] font-extrabold transition ${
+                          className={`rounded-md px-2 py-0.5 text-[10.5px] font-extrabold transition sm:hidden ${
                             mobileSingleCardMode ? "bg-indigo-900 text-white" : "text-slate-700 hover:bg-white"
                           }`}
                         >
                           1 a la vez (Box)
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setMobileSingleCardMode(false)}
-                          className={`rounded-md px-2 py-0.5 text-[10.5px] font-extrabold transition ${
-                            !mobileSingleCardMode ? "bg-indigo-900 text-white" : "text-slate-700 hover:bg-white"
-                          }`}
-                        >
-                          Ver todos
                         </button>
                       </div>
                     )}
@@ -3541,10 +3637,19 @@ export function RegimenOptimizerModal({
                 {(mobileSingleCardMode && visibleProblems.length > 1
                   ? [visibleProblems[Math.min(mobileSingleCardIdx, visibleProblems.length - 1)]]
                   : visibleProblems
-                ).map((prob) => {
+                ).map((prob, probIdx) => {
                   const cov = coverageByProblemId[prob.problem_id];
                   const covKind = cov?.coverage_kind || "unassigned";
                   const selectedOid = draftSelections[prob.problem_id] || null;
+                  const hasCustomExpand = Object.keys(expandedProblemIds).length > 0;
+                  const defaultOpenPid = focusedProblemId || visibleProblems[0]?.problem_id || null;
+                  const isCardExpanded =
+                    expandAllProblems ||
+                    mobileSingleCardMode ||
+                    visibleProblems.length === 1 ||
+                    (hasCustomExpand
+                      ? Boolean(expandedProblemIds[prob.problem_id])
+                      : prob.problem_id === defaultOpenPid);
                   const isAutoCascade =
                     covKind === "auto_resolved_by_sibling_action" &&
                     !selectedOid &&
@@ -3570,25 +3675,42 @@ export function RegimenOptimizerModal({
                               ? { txt: "🛡️ Vigilancia ancla", cls: "bg-teal-100 text-teal-950 ring-teal-300" }
                               : { txt: "📋 Vigilancia con umbrales", cls: "bg-slate-100 text-slate-900 ring-slate-300" }
                             : { txt: "○ Pendiente", cls: "bg-rose-100 text-rose-950 ring-rose-300" };
+                  const prevProblem = probIdx > 0 ? visibleProblems[probIdx - 1] : null;
+                  const nextProblem = probIdx < visibleProblems.length - 1 ? visibleProblems[probIdx + 1] : null;
 
                   return (
                     <article
                       key={prob.problem_id}
                       id={`opt-problem-${prob.problem_id}`}
-                      className={`rounded-2xl border-2 bg-white p-4 shadow-2xs transition ${
-                        focusedProblemId === prob.problem_id
-                          ? "border-indigo-600 ring-2 ring-indigo-100"
+                      data-testid={`problem-card-${prob.problem_number}`}
+                      className={`rounded-2xl border-2 bg-white shadow-2xs transition ${
+                        isCardExpanded ? "p-4" : "px-3.5 py-2.5 hover:border-indigo-300 hover:bg-indigo-50/20"
+                      } ${
+                        focusedProblemId === prob.problem_id || isCardExpanded
+                          ? "border-indigo-500 ring-2 ring-indigo-100"
                           : covKind === "unassigned"
                             ? "border-rose-200"
                             : "border-slate-200"
                       }`}
                     >
-                      {/* Problem Header & Clinical Explanation */}
+                      {/* Selectable Accordion Header Row */}
                       <div className="space-y-1.5">
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <div className="flex flex-wrap items-center gap-1.5">
+                        <div
+                          role="button"
+                          tabIndex={0}
+                          aria-expanded={isCardExpanded}
+                          onClick={() => toggleProblemAccordion(prob.problem_id)}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter" || e.key === " ") {
+                              e.preventDefault();
+                              toggleProblemAccordion(prob.problem_id);
+                            }
+                          }}
+                          className="flex cursor-pointer flex-wrap items-center justify-between gap-2"
+                        >
+                          <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
                             <span className="rounded-md bg-slate-900 px-2 py-0.5 text-[11px] font-extrabold text-white">
-                              Problema {prob.problem_number} de {problems.length}
+                              P{prob.problem_number}/{problems.length}
                             </span>
                             <span className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold uppercase ${sevBadge}`}>
                               {prob.severity === "critical" ? "Crítico" : prob.severity === "major" ? "Mayor" : "Moderado"}
@@ -3610,15 +3732,51 @@ export function RegimenOptimizerModal({
                               </span>
                             )}
                           </div>
-                          <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-extrabold ring-1 ${covBadge.cls}`}>
-                            {covBadge.txt}
-                          </span>
+                          <div className="flex shrink-0 items-center gap-1.5">
+                            <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-extrabold ring-1 ${covBadge.cls}`}>
+                              {covBadge.txt}
+                            </span>
+                            <span className="inline-flex items-center gap-0.5 rounded-lg bg-indigo-50 px-2 py-0.5 text-[10.5px] font-extrabold text-indigo-900 ring-1 ring-indigo-200">
+                              {isCardExpanded ? (
+                                <>
+                                  Contraer <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
+                                </>
+                              ) : (
+                                <>
+                                  Desplegar <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
+                                </>
+                              )}
+                            </span>
+                          </div>
                         </div>
 
-                        <h4 className="text-xs font-extrabold text-slate-950 sm:text-sm">
-                          {prob.title_es}
-                        </h4>
+                        <div
+                          onClick={() => {
+                            if (!isCardExpanded) toggleProblemAccordion(prob.problem_id);
+                          }}
+                          className={!isCardExpanded ? "cursor-pointer" : ""}
+                        >
+                          <h4 className="text-xs font-extrabold text-slate-950 sm:text-sm">
+                            {prob.title_es}
+                          </h4>
+                          {!isCardExpanded && (
+                            <div className="mt-0.5 flex flex-wrap items-center gap-2 text-[11px] text-slate-600">
+                              {prob.involved_drugs_es.length > 0 && (
+                                <span className="font-semibold text-slate-800">
+                                  {prob.involved_drugs_es.join(" + ")}
+                                </span>
+                              )}
+                              {cov?.action_summary_es && (
+                                <span className="truncate text-teal-900 font-semibold">
+                                  · {cov.action_summary_es}
+                                </span>
+                              )}
+                            </div>
+                          )}
+                        </div>
 
+                        {isCardExpanded && (
+                        <>
                         <div className="rounded-xl border border-slate-100 bg-slate-50/80 px-3 py-2 text-[11.5px] leading-relaxed text-slate-700">
                           <strong className="text-slate-900">Qué ocurre ({prob.mechanism_short_es}):</strong>{" "}
                           {prob.clinical_explanation_es}
@@ -3647,10 +3805,12 @@ export function RegimenOptimizerModal({
                             <p className="mt-0.5">{prob.dead_end_banner_es}</p>
                           </div>
                         )}
+                        </>
+                        )}
                       </div>
 
-                      {/* Auto-Resolved Sibling Banner OR Option Radio List */}
-                      {isAutoCascade ? (
+                      {/* Auto-Resolved Sibling Banner OR Option Radio List (rendered ONLY when expanded!) */}
+                      {isCardExpanded && (isAutoCascade ? (
                         <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-300 bg-emerald-50/75 px-3.5 py-2.5 text-xs text-emerald-950">
                           <div className="flex items-center gap-2 font-bold">
                             <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-700" />
@@ -4121,7 +4281,40 @@ export function RegimenOptimizerModal({
                           })()}
                         </div>
                         );
-                      })()}
+                      })())}
+
+                      {/* Quick Previous / Graph / Next Problem Stepper inside expanded card */}
+                      {isCardExpanded && visibleProblems.length > 1 && !mobileSingleCardMode && (
+                        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-2.5 text-[11px]">
+                          <button
+                            type="button"
+                            disabled={!prevProblem}
+                            onClick={() => prevProblem && jumpToProblem(prevProblem.problem_id)}
+                            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 font-bold text-slate-700 hover:bg-indigo-50 hover:text-indigo-950 disabled:opacity-40"
+                          >
+                            ← {prevProblem ? `P${prevProblem.problem_number}` : "Anterior"}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setViewSurface("graph");
+                              setStep1Expanded(true);
+                            }}
+                            className="inline-flex items-center gap-1 rounded-lg border border-teal-200 bg-teal-50 px-2.5 py-1 font-extrabold text-teal-900 hover:bg-teal-100"
+                          >
+                            <GitBranch className="h-3 w-3" aria-hidden="true" />
+                            Ver Grafo de Conflictos
+                          </button>
+                          <button
+                            type="button"
+                            disabled={!nextProblem}
+                            onClick={() => nextProblem && jumpToProblem(nextProblem.problem_id)}
+                            className="inline-flex items-center gap-1 rounded-lg bg-indigo-900 px-2.5 py-1 font-extrabold text-white hover:bg-indigo-950 disabled:opacity-40"
+                          >
+                            {nextProblem ? `Siguiente P${nextProblem.problem_number} →` : "Último problema"}
+                          </button>
+                        </div>
+                      )}
                     </article>
                   );
                 })}
@@ -4239,6 +4432,7 @@ export function RegimenOptimizerModal({
                     </div>
                   )}
               </section>
+              )}
             </>
           ) : (
             /* PER-DRUG DEEP INSPECTION VIEW (Preserved for clinicians wanting node-by-node ranking) */
@@ -4541,10 +4735,11 @@ export function RegimenOptimizerModal({
               )}
 
               <GraphResolutionSummaryCard
+                key={`preview:${problems.length > 3 ? "dense" : "compact"}`}
                 bundle={verifiedBundle}
                 baselineMedications={data.drugs.map((ds) => ds.drug.inn_es.split(" (")[0].trim())}
                 mode="preview"
-                defaultExpanded={step3PreviewOpen}
+                defaultExpanded={typeof window === "undefined" ? step3PreviewOpen : step3PreviewOpen && problems.length <= 3}
               />
             </div>
           )}
